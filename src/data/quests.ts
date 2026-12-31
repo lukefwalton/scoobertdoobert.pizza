@@ -12,7 +12,7 @@
 // ───────────────────────────────────────────────────────────────────────────
 
 import type { Progress } from '../state/progressStore';
-import { LOST_CASSETTE_IDS } from './items';
+import { CASSETTE_IDS, LOST_CASSETTE_IDS } from './items';
 import { restoredCount } from './restoration';
 
 export type Quest = {
@@ -102,7 +102,7 @@ export const QUESTS: Quest[] = [
     label: 'Find the lost cassettes',
     // Count derived from LOST_CASSETTE_IDS so it never drifts when a `track` item is
     // added (the Basement Sessions master tapes grew this from 4 to 7).
-    hint: `${LOST_CASSETTE_IDS.length} missing. The one by the control room deck is an extra.`,
+    hint: `${CASSETTE_IDS.length} tapes in all. ${LOST_CASSETTE_IDS.length} are missing. The June Lake demo is a bonus.`,
     done: (p) => LOST_CASSETTE_IDS.every((id) => p.itemsHeld.includes(id)),
   },
   {

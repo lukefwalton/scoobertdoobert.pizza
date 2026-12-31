@@ -39,6 +39,8 @@ describe('quests', () => {
     const quest = QUESTS.find((q) => q.id === 'collect-tapes')!;
     const original = CASSETTE_IDS.filter((id) => id !== 'tape-little-hug');
     expect(CASSETTE_IDS).toContain('tape-little-hug');
+    expect(quest.hint).toContain(`${CASSETTE_IDS.length} tapes`);
+    expect(quest.hint).toContain(`${original.length} are missing`);
     expect(quest.done({ ...COLD, itemsHeld: original })).toBe(true);
     expect(quest.done({ ...COLD, itemsHeld: [...original.slice(1), 'tape-little-hug'] })).toBe(
       false,

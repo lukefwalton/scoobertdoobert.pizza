@@ -160,6 +160,10 @@ else {
   if (!/Press E to restore/i.test(text))
     fail(`bench prompt reads wrong for a ready track: "${text}"`);
 }
+if ((await prog()).itemsHeld?.includes('tape-little-hug'))
+  fail('the walk to the bench pocketed the bonus tape');
+if ((await page.evaluate(() => window.__sdpJukeboxUrl)) !== '/audio/jukebox/information.mp3')
+  fail('walking up to the bench changed the song on the deck');
 await page.screenshot({ path: '.shots/restore-1-prompt.png' });
 await page.keyboard.press('e');
 // The rite announces itself…
