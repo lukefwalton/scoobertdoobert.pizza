@@ -24,6 +24,8 @@ export type SongMeta = {
    *  single-less track shows a placeholder cover). The most SPECIFIC record
    *  wins: ocean-view → its own single, not the Moonlight Beach LP. */
   album: string | null;
+  /** The full recording of this cut, even when the cover art belongs to a single. */
+  listenUrl: string;
 };
 
 export const SONG_META = data as Record<string, SongMeta>;
@@ -56,4 +58,13 @@ export function fuzzyFindSlug(
     slugs.find((s) => s.startsWith(q)) ??
     slugs.find((s) => s.replace(/-/g, ' ').includes(q) || titleOf(s).toLowerCase().includes(q))
   );
+}
+
+/** Only actual discoveries, in the order they first happened on this device. */
+export function receiptSongs(found: readonly string[], tapes: readonly (string | undefined)[]) {
+  const songs: SongMeta[] = [];
+  for (const slug of new Set([...found, ...tapes])) {
+    if (slug && Object.prototype.hasOwnProperty.call(SONG_META, slug)) songs.push(SONG_META[slug]);
+  }
+  return songs;
 }

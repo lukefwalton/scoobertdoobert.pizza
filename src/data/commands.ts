@@ -12,6 +12,7 @@
 // machine doesn't like being poked.
 // ───────────────────────────────────────────────────────────────────────────
 
+import { arcadeScores } from './arcadeGames';
 import type { Progress } from '../state/progressStore';
 import { LYRICS, lyricFor, songsWithLyrics, findLyricSlug, hasLyrics } from './lyrics';
 import { SONG_META, songMeta, songTitle, fuzzyFindSlug } from './songMeta';
@@ -154,7 +155,7 @@ export const COMMANDS: Command[] = [
           `  floors descended .... ${progress.maxFloor}`,
           `  rooms walked ........ ${progress.visitedRooms.length}`,
           `  secrets uncovered ... ${secrets}${secrets ? '  (' + progress.secretsFound.join(', ') + ')' : ''}`,
-          `  games cleared ....... ${progress.clearedGames.length}`,
+          `  cabinets played ..... ${arcadeScores(progress).length}`,
           ' ',
           '(the machine keeps better records than it admits.)',
         ],

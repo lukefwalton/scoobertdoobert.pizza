@@ -1,3 +1,4 @@
+import { SongReceipt } from '../components/SongReceipt';
 import { SampleMenu } from '../components/SampleMenu';
 import { SocialLinks } from '../components/SocialLinks';
 import { OrderForm } from '../components/OrderForm';
@@ -94,6 +95,8 @@ export function PlainFloor({ floor }: { floor: Floor }) {
       </div>
 
       <hr />
+
+      {mounted && <SongReceipt />}
 
       {/* The hire block (ADDENDUM #8), the second sanctioned loud exception,
           beside the order form. CLEAR FIRST, cheeky second: one skim yields

@@ -210,3 +210,22 @@ describe('restoredSongs (the bench rites)', () => {
     expect(reloaded.getState().restoredSongs).toEqual(['information']);
   });
 });
+
+describe('arcade attempts', () => {
+  it('banks a first zero and preserves better scores across tabs and reloads', async () => {
+    const a = (await freshStore()).useProgressStore.getState();
+    expect(a.arcadeHighs.crusteroids).toBeUndefined();
+    a.recordArcadeHigh('crusteroids', 0);
+    const b = (await freshStore()).useProgressStore.getState();
+    expect(b.arcadeHighs.crusteroids).toBe(0);
+    a.recordArcadeHigh('crusteroids', 90);
+    b.recordArcadeHigh('crusteroids', 15);
+    b.recordArcadeScore(0);
+    const c = (await freshStore()).useProgressStore.getState();
+    expect(c.arcadeHighs).toEqual({ crusteroids: 90, 'pizza-run': 0 });
+    c.recordArcadeScore(43);
+    const d = (await freshStore()).useProgressStore.getState();
+    expect(d.arcadeHigh).toBe(43);
+    expect(d.arcadeHighs['pizza-run']).toBe(43);
+  });
+});

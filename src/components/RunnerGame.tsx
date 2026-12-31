@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useArcadeAttempt } from '../lib/useArcadeAttempt';
 import { useProgressStore } from '../state/progressStore';
 import { exposeTestGlobal } from '../lib/testHooks';
 
@@ -57,6 +58,7 @@ export function RunnerGame() {
 
   const [phase, setPhase] = useState<Phase>('ready');
   const [score, setScore] = useState(0);
+  useArcadeAttempt('pizza-run', phase !== 'ready', score);
   const [lastScore, setLastScore] = useState(0);
 
   // The mutable game world lives in a ref so the rAF loop reads/writes it

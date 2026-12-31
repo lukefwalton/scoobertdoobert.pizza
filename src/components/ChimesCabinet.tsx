@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useProgressStore } from '../state/progressStore';
 import { ChimesSim, strikeBell, type Strike, MIN_COUNT, MAX_COUNT } from '../lib/chimes';
 import { useAudioStore } from '../state/audioStore';
 import { exposeTestGlobal } from '../lib/testHooks';
@@ -140,6 +141,7 @@ export function ChimesCabinet() {
   // and make sure sound is on. A gesture, so it's allowed to start audio.
   const reswing = () => {
     sim.current.reset();
+    useProgressStore.getState().recordArcadeHigh('chimes', 0);
     if (muted) setMuted(false); // tapping to play implies you want to hear it
     ensureEngine();
   };

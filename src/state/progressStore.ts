@@ -47,8 +47,9 @@ export type Progress = {
   arcadeHigh: number;
   /** Best score PER arcade cabinet game, keyed by game id (crusteroids /
    *  slice-breaker / jazz-snake / …). Different games score on different scales,
-   *  so each keeps its own high — `arcadeHigh` stays Pizza Run's. Monotonic per
-   *  key (only ever rises), so the multi-tab max-merge holds. */
+   *  so each keeps its own high. A missing key means untried. Zero counts as
+   *  an attempt, including on the scoreless toys. Keep the old Pizza Run field
+   *  in sync for readers and saves predating the map. */
   arcadeHighs: Record<string, number>;
   /** Best PIZZA POINTS run ever, the loot-collectathon high score. Monotonic; the
    *  leaderboard submits it and the storefront can wink at it. */
@@ -66,9 +67,8 @@ export type Progress = {
    *  found last visit still opens its door this visit — and the side door it
    *  unlocks stays open, like a revealSecret. Monotonic (the array only grows). */
   itemsHeld: string[];
-  /** Jukebox slugs UNLOCKED by visiting their song-room ("exploration's reward is
-   *  sound"). Room-songs are hidden from the jukebox until found; finding the room
-   *  adds its track to the cabinet forever. Monotonic (the array only grows). */
+  /** Songs found in rooms or on tapes, in first-discovery order. The jukebox
+   *  uses membership for unlocks and the receipt uses the order. */
   discoveredSongs: string[];
   /** Jukebox slugs RESTORED at the control-room bench — each plays its clean
    *  hi-fi variant forever ("Lo-Fi • Hi-Fi", made mechanical). Records only the
@@ -328,14 +328,15 @@ export const useProgressStore = create<ProgressState>((set, get) => {
       if (get().clearedGames.includes(id)) return;
       apply({ clearedGames: [...get().clearedGames, id] });
     },
-    recordArcadeScore: (n) => {
-      if (n <= get().arcadeHigh) return;
-      apply({ arcadeHigh: n });
-    },
+    recordArcadeScore: (n) => get().recordArcadeHigh('pizza-run', n),
     recordArcadeHigh: (id, n) => {
-      const cur = get().arcadeHighs[id] ?? 0;
-      if (n <= cur) return;
-      apply({ arcadeHighs: { ...get().arcadeHighs, [id]: n } });
+      const { arcadeHigh, arcadeHighs } = get();
+      if (!Number.isFinite(n) || n < 0 || n <= (arcadeHighs[id] ?? -1)) return;
+      const best = id === 'pizza-run' ? Math.max(arcadeHigh, n) : n;
+      apply({
+        arcadeHighs: { ...arcadeHighs, [id]: best },
+        ...(id === 'pizza-run' && { arcadeHigh: best }),
+      });
     },
     recordPizzaScore: (n) => {
       if (n <= get().pizzaPointsBest) return;

@@ -615,3 +615,55 @@ footer {
     font-size: 1.05rem;
   }
 }
+
+/* A strip of fanfold paper, only for customers who found a song downstairs. */
+.song-receipt {
+  width: min(100%, 25rem);
+  margin: 18px auto;
+  padding: 13px clamp(12px, 4vw, 24px);
+  background: #fffef3;
+  color: #29271f;
+  font:
+    0.92rem/1.4 'Courier New',
+    monospace;
+  box-shadow: 2px 3px 0 #0002;
+  border-block: 2px dashed #918d7b;
+  text-align: center;
+}
+.song-receipt h2 {
+  font:
+    bold 1.16rem 'Courier New',
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0;
+}
+.song-receipt p {
+  margin: 4px 0 0;
+}
+.song-receipt .song-receipt__label,
+.song-receipt .song-receipt__total {
+  border-top: 1px dashed;
+  margin-top: 8px;
+  padding-top: 6px;
+  text-align: left;
+}
+.song-receipt ol {
+  list-style: decimal-leading-zero;
+  margin: 2px 0;
+  padding-left: 4ch;
+  text-align: left;
+}
+.song-receipt a {
+  display: inline-block;
+  padding-block: 3px;
+  overflow-wrap: anywhere;
+}
+.song-receipt summary {
+  cursor: pointer;
+  padding-block: 4px;
+}
+.song-receipt__total {
+  display: flex;
+  justify-content: space-between;
+}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useProgressStore } from '../state/progressStore';
 import { useAudioStore } from '../state/audioStore';
 import { cuePlaybackUrl } from '../lib/trackSource';
 import { isTestEntrance, exposeTestGlobal } from '../lib/testHooks';
@@ -298,6 +299,7 @@ export function FaceStretch() {
           const l = toLocal(e);
           pointer.current = { x: l.x, y: l.y, down: true, lx: l.x, ly: l.y };
           setGrabbed(true);
+          useProgressStore.getState().recordArcadeHigh('poke', 0);
           startAudio();
         }}
         onPointerMove={(e) => {

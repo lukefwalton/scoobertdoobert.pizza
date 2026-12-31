@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { SONG_META, songMeta, songMeaning, songTitle, fuzzyFindSlug } from './songMeta';
+import {
+  SONG_META,
+  songMeta,
+  songMeaning,
+  songTitle,
+  fuzzyFindSlug,
+  receiptSongs,
+} from './songMeta';
 import { JUKEBOX_TRACKS } from './jukebox';
 
 describe('song meta (liner notes)', () => {
@@ -92,5 +99,27 @@ describe('songMeta album attribution', () => {
     const { songAlbum } = await import('./songMeta');
     expect(songAlbum('ocean-view')).toBe('ocean-view'); // the single, not the LP
     expect(songAlbum('dancing-in-the-moonlight')).toBe('dancing-in-the-moonlight-beach');
+  });
+});
+
+describe('song receipt', () => {
+  it('keeps first finds, ignores unknowns and adds only missing legacy tapes', () => {
+    const songs = receiptSongs(
+      ['ocean-view', 'boardwalk', 'ocean-view', 'missing', 'constructor'],
+      [undefined, 'boardwalk', '1101'],
+    );
+    expect(songs.map((s) => s.title)).toEqual(['Ocean View', 'Boardwalk', '1101']);
+    expect(receiptSongs([], [])).toEqual([]);
+  });
+
+  it('links every song to a distinct full track', () => {
+    const urls = JUKEBOX_TRACKS.map(({ slug }) => SONG_META[slug].listenUrl);
+    expect(new Set(urls).size).toBe(urls.length);
+    for (const url of urls) {
+      expect(url).toMatch(
+        /^https:\/\/(scoobertdoobert\.bandcamp\.com|open\.spotify\.com)\/track\/[\w-]+$/,
+      );
+    }
+    expect(SONG_META['ocean-view'].listenUrl).toMatch(/\/ocean-view-2$/);
   });
 });
