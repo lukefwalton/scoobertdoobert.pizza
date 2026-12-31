@@ -60,5 +60,12 @@
     "slug": "watercolor-sky",
     "title": "WATERCOLOR SKY",
     "source": "music/2024/i/06 watercolor sky.mp3"
+  },
+  {
+    "slug": "a-little-hug",
+    "title": "A LITTLE HUG",
+    "source": "music/2021/little-hug/12 A Little Hug_master.mp3",
+    "startSeconds": 110.65,
+    "loopSeconds": 36
   }
 ]

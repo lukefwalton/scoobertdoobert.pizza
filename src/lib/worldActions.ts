@@ -3,6 +3,10 @@ import { rewardDance } from './danceAlong';
 import { enterDoor } from './doorTravel';
 import { launchArcadeGame, launchRandomArcade } from './arcade';
 import { fireInteractable } from './interactables';
+import { audio } from '../audio/engine';
+import { lookableById } from '../data/lookables';
+import { useProgressStore } from '../state/progressStore';
+import { announce } from '../state/toastStore';
 import { restoreAtBench } from './restoration';
 
 // The world's context verb, shared by the keyboard handler (WorldHud) and the
@@ -68,6 +72,25 @@ export function interactNearby(): void {
     rewardDance(st.nearEntity.id, st.nearEntity.label);
   } else if (st.nearLookable) {
     // Lowest priority: a flavor curio only opens if nothing else is in reach.
-    st.openLookableDialog(st.nearLookable);
+    activateCurio(st.nearLookable);
+  }
+}
+
+// The count drives the swing on each strike. Only the credit survives a reload.
+export let triangleStrikes = 0;
+
+export function activateCurio(id: string): void {
+  const st = useSceneStore.getState();
+  if (inputOwnedByModal(st) || st.pendingRoom) return;
+  const curio = lookableById(id);
+  if (curio?.kind !== 'triangle') return st.openLookableDialog(id);
+  audio.unlock();
+  audio.playChime(1549, -0.08, 0.095, 1.9);
+  audio.playChime(3971, 0.08, 0.055, 1.2);
+  triangleStrikes++;
+  const p = useProgressStore.getState();
+  if (!p.secretsFound.includes(id)) {
+    p.findSecret(id);
+    announce(curio.story, 'crit-good');
   }
 }

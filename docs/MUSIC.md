@@ -26,6 +26,8 @@ around. This is the map.
    { "slug": "underwater", "title": "UNDERWATER", "source": "music/2023/mob/07 Underwater.mp3" }
    ```
    - `slug` is the output filename + the id everything references. Lowercase, hyphenated, unique.
+   - Optional `startSeconds` overrides silence detection. Optional `loopSeconds` defaults to 18. Both cuts share the cue.
+   - To render a single track, run `node scripts/make-jukebox-audio.mjs --track=a-little-hug`. This one uses 36 seconds starting at 110.65 so “Everybody” and the families at the end of the take stay together.
    - Array **order = the jukebox cycle order** and the switcher order.
 3. Render it: `node scripts/make-jukebox-audio.mjs` (decodes in headless Chromium —
    no ffmpeg needed; preflights for missing masters / duplicate slugs). This

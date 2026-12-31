@@ -41,24 +41,26 @@ export default function Catalog() {
         <link rel="canonical" href={`${ORIGIN}/catalog`} />
         <meta
           name="description"
-          content="Every Scoobert Doobert song on file, liner notes for the whole catalog: year, record, and what each one is about."
+          content="Songs from the jukebox at Scoobert Doobert’s pizza shop, with liner notes and links to the full tracks."
         />
         <meta name="robots" content="index,follow" />
         <meta property="og:url" content={`${ORIGIN}/catalog`} />
         <meta property="og:title" content="The Song Catalog · Scoobert Doobert" />
         <meta
           property="og:description"
-          content="Liner notes for every Scoobert Doobert song: year, record, and what each one is about."
+          content="Songs from the jukebox at Scoobert Doobert’s pizza shop, with liner notes and links to the full tracks."
         />
         <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       </Head>
 
       <h1>The Song Catalog</h1>
       <p>
-        Every Scoobert Doobert song on file, all {JUKEBOX_TRACKS.length} of them, with their liner
-        notes. These are the same records the jukebox downstairs spins (lo-fi, on purpose) and the
-        Listening Room hangs on its walls. Streaming-quality versions live at the real record stores
-        , see <a href="/text">the text-only menu</a> for every destination.
+        The <a href="/?room=jukebox">jukebox downstairs</a> has {JUKEBOX_TRACKS.length} songs and
+        eats tapes. Here are the liner notes. Click a title for the whole song.
+      </p>
+      <p>
+        Got a chewed-up tape? Try the reel-to-reel in the{' '}
+        <a href="/?room=controlroom">control room</a>. · <a href="/text">Full menu</a>
       </p>
       <p>
         <a href="/">&laquo; Back to the Electronic Pizza Storefront</a>
@@ -87,11 +89,21 @@ export default function Catalog() {
                 </span>
               )}
               <div>
-                <h2>{meta?.title ?? slug}</h2>
+                <h2>
+                  <a href={meta.listenUrl}>{meta.title}</a>
+                </h2>
                 <p className="catalog-facts">
                   {meta?.year ?? '—'}
-                  {album ? <> · from “{album.title}”</> : <> · unreleased</>}
-                  {hasLyrics(slug) ? ' · has words' : ' · instrumental'}
+                  {album ? (
+                    <> · from “{album.title}”</>
+                  ) : slug === 'best-day-ever' ? (
+                    <> · single</>
+                  ) : null}
+                  {hasLyrics(slug)
+                    ? ' · has words'
+                    : slug === 'dancing-in-the-moonlight'
+                      ? ' · cover'
+                      : ' · instrumental'}
                   {mounted && (
                     <>
                       {' · '}
@@ -107,10 +119,7 @@ export default function Catalog() {
       </ol>
 
       <hr />
-      <p>
-        Words &amp; music &copy; Luke F. Walton (Scoobert Doobert). All rights reserved. The liner
-        notes are the artist&rsquo;s own.
-      </p>
+      <p>Words &amp; music &copy; Luke F. Walton (Scoobert Doobert). All rights reserved.</p>
     </main>
   );
 }

@@ -6,12 +6,12 @@
 // slow-down) and dusted with hiss before the 8-bit / 11 kHz crush. Recognizable,
 // but wrong — a memory of the song, not the song.
 //
-// PLUS the HI-FI variant (the restoration reward): the same 18-second segment of
+// PLUS the HI-FI variant (the restoration reward): the same segment of
 // the same master, rendered CLEAN — 44.1 kHz stereo, no tape pass, no hiss, no
 // crush — to public/audio/jukebox/hifi/<slug>.mp3. Restoring a track at the
 // control-room bench swaps its playback to this file; the lo-fi/hi-fi A/B is the
 // whole reward, so the two bounces open on the same bar (same silence-skip).
-// NOTE the hi-fi loop runs ~18.0s vs the lo-fi's ~18.65s (the 0.965 tape
+// NOTE by default the hi-fi loop runs ~18.0s vs the lo-fi's ~18.65s (the 0.965 tape
 // slow-down stretches it) — the engine crossfades between them, never syncs.
 //
 //   node scripts/make-jukebox-audio.mjs             # render both variants
@@ -29,13 +29,24 @@ const OUT_DIR = 'public/audio/jukebox';
 const HIFI_DIR = 'public/audio/jukebox/hifi';
 const HIFI_ONLY = process.argv.includes('--hifi-only');
 
+// Render a single cut without rerolling the random tape hiss on every other song.
+const only = process.argv.find((arg) => arg.startsWith('--track='))?.slice(8);
+
 // Single source of truth for the catalog (shared with src/data/jukebox.ts), so a
 // slug can't drift between what we render here and what the app asks for. Each
 // row: { slug, title, source } — `source` is the master in media/masters/, `slug`
 // is the output filename. (`title` is the app's concern; ignored here.)
 const TRACKS = JSON.parse(
   readFileSync(new URL('../src/data/jukebox.catalog.json', import.meta.url)),
-).map(({ source, slug }) => ({ file: source, slug }));
+)
+  .filter(({ slug }) => only === undefined || slug === only)
+  .map(({ source, slug, startSeconds, loopSeconds = LOOP_SECONDS }) => ({
+    file: source,
+    slug,
+    startSeconds,
+    loopSeconds,
+  }));
+if (!TRACKS.length) throw new Error(`Unknown jukebox track: ${only}`);
 
 // Preflight: every catalog `source` must exist before we spin up Chromium, so a
 // bad catalog edit (typo'd filename, master not dropped in yet) fails fast with
@@ -67,14 +78,20 @@ const page = await browser.newPage();
 mkdirSync(OUT_DIR, { recursive: true });
 mkdirSync(HIFI_DIR, { recursive: true });
 
-for (const { file, slug } of TRACKS) {
+for (const { file, slug, startSeconds, loopSeconds } of TRACKS) {
+  if (
+    !Number.isFinite(loopSeconds) ||
+    loopSeconds <= 0 ||
+    (startSeconds !== undefined && (!Number.isFinite(startSeconds) || startSeconds < 0))
+  )
+    throw new Error(`Invalid cue for ${slug}`);
   const srcB64 = readFileSync(masterPath(file)).toString('base64');
   if (HIFI_ONLY) {
-    await renderHifi(srcB64, slug);
+    await renderHifi(srcB64, slug, startSeconds, loopSeconds);
     continue;
   }
   const b64 = await page.evaluate(
-    async ({ srcB64, TARGET_SR, loopSeconds }) => {
+    async ({ srcB64, startSeconds, TARGET_SR, loopSeconds }) => {
       const bin = atob(srcB64);
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -103,6 +120,11 @@ for (const { file, slug } of TRACKS) {
         }
       }
 
+      // An explicit cue overrides the silence gate (the June Lake families are at the end).
+      if (startSeconds !== undefined) {
+        start = Math.round(startSeconds * TARGET_SR);
+        if (start + loopSeconds * TARGET_SR > N) throw new Error('Jukebox cue outside master');
+      }
       let segLen = Math.floor(loopSeconds * TARGET_SR);
       if (start + segLen > N) segLen = N - start;
       const seg = mono.slice(start, start + segLen);
@@ -174,20 +196,20 @@ for (const { file, slug } of TRACKS) {
       for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]);
       return btoa(s);
     },
-    { srcB64, TARGET_SR, loopSeconds: LOOP_SECONDS },
+    { srcB64, startSeconds, TARGET_SR, loopSeconds },
   );
   const mp3 = encodeMp3(int16FromB64(b64), TARGET_SR);
   writeFileSync(`${OUT_DIR}/${slug}.mp3`, mp3);
   console.log(`wrote ${OUT_DIR}/${slug}.mp3 (${(mp3.length / 1024) | 0} kB)`);
-  await renderHifi(srcB64, slug);
+  await renderHifi(srcB64, slug, startSeconds, loopSeconds);
 }
 
 // ── The HI-FI pass: the same segment, clean. Stereo 44.1 kHz, no tape / hiss /
-//    crush / warmth — just silence-skip, the 18 s cut, a loop-seam crossfade,
+//    crush / warmth — just silence-skip, the selected cut, a loop-seam crossfade,
 //    and a −1 dBFS normalize (common gain across channels, so the image holds).
-async function renderHifi(srcB64, slug) {
+async function renderHifi(srcB64, slug, startSeconds, loopSeconds) {
   const { l, r } = await page.evaluate(
-    async ({ srcB64, HIFI_SR, loopSeconds }) => {
+    async ({ srcB64, startSeconds, HIFI_SR, loopSeconds }) => {
       const bin = atob(srcB64);
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -216,6 +238,11 @@ async function renderHifi(srcB64, slug) {
         }
       }
 
+      // An explicit cue overrides the silence gate (the June Lake families are at the end).
+      if (startSeconds !== undefined) {
+        start = Math.round(startSeconds * HIFI_SR);
+        if (start + loopSeconds * HIFI_SR > N) throw new Error('Jukebox cue outside master');
+      }
       let segLen = Math.floor(loopSeconds * HIFI_SR);
       if (start + segLen > N) segLen = N - start;
 
@@ -255,7 +282,7 @@ async function renderHifi(srcB64, slug) {
       };
       return { l: toB64(chans[0]), r: toB64(chans[1]) };
     },
-    { srcB64, HIFI_SR, loopSeconds: LOOP_SECONDS },
+    { srcB64, startSeconds, HIFI_SR, loopSeconds },
   );
   const mp3 = encodeMp3Stereo(int16FromB64(l), int16FromB64(r), HIFI_SR);
   writeFileSync(`${HIFI_DIR}/${slug}.mp3`, mp3);

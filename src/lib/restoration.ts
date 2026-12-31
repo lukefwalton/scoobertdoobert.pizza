@@ -93,7 +93,12 @@ export async function restoreAtBench(): Promise<boolean> {
     }
     // Banked at COMPLETION, never up front: an interrupted rite stays redoable.
     useProgressStore.getState().restoreSong(slug);
-    announce(`✨ “${jukeboxTitle(slug)}” — restored. It plays hi-fi forever`, 'crit-good');
+    announce(
+      slug === 'a-little-hug'
+        ? '✨ Restored. We left the kids in.'
+        : `✨ “${jukeboxTitle(slug)}” — restored. It plays hi-fi forever`,
+      'crit-good',
+    );
     audio.playChime(noteToFreq('E', 6), 0, 0.14, 0.9);
     window.setTimeout(() => audio.playChime(noteToFreq('B', 6), 0, 0.12, 1.1), 180);
     return true;

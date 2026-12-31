@@ -236,6 +236,20 @@ const curdleRate = await page
 if (!curdleRate) fail('the curdle insert did not settle at rate 1 on the hi-fi voice');
 await page.screenshot({ path: '.shots/restore-4-reload-hifi.png' });
 
+// A Little Hug is a demo, even though it sits right beside the deck.
+await goTo('controlroom', 'default', 'The Control Room');
+await page.waitForFunction(() => typeof window['__sdpPickup:tape-little-hug'] === 'function');
+await page.evaluate(() => window['__sdpPickup:tape-little-hug']());
+if (!(await songIs('/audio/jukebox/a-little-hug.mp3')))
+  fail('June Lake cassette skipped the lo-fi pass');
+const demo = await prog();
+if (!demo.discoveredSongs?.includes('a-little-hug') || demo.restoredSongs?.includes('a-little-hug'))
+  fail('picking up the demo should discover it and leave the restoration to you');
+await page.evaluate(() => window.__sdpRestore());
+if (!(await songIs('/audio/jukebox/hifi/a-little-hug.mp3')))
+  fail('missing clean June Lake recording');
+await page.locator('.hud-toast').filter({ hasText: 'left the kids in' }).waitFor({ timeout: 5000 });
+
 console.log(`restore: errors=${failures()}`);
 await ctx.close();
 await finish(

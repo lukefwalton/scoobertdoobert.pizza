@@ -31,7 +31,7 @@ await page.addInitScript(() => {
       luckSpent: 0,
       radioUnlocked: true,
       // Every cassette in CASSETTE_IDS (the 4 original lost tapes + the 3 Basement
-      // Sessions master reels) so the collect-tapes objective is DONE — keep this in
+      // Sessions master reels + the bonus demo) so the collect-tapes objective is DONE — keep this in
       // sync with items.ts whenever a music-item (anything with a `track`) is added.
       itemsHeld: [
         'tape-mystery-machine',
@@ -41,6 +41,7 @@ await page.addInitScript(() => {
         'tape-information',
         'tape-1101',
         'tape-jolly-roger-bay',
+        'tape-little-hug',
       ],
       secretsFound: [
         'jump-unlocked',

@@ -10,10 +10,10 @@
 // small room or need hand-tuned coordinates.
 //
 // `kind: 'animalHead'` renders a little mounted head whose EYES TRACK YOU as you
-// pass (Luke's ask). Everything else is a soft, bobbing curio marker.
+// pass (Luke's ask). Max’s triangle sounds on each strike. The rest are bobbing markers.
 // ───────────────────────────────────────────────────────────────────────────
 
-export type LookableKind = 'prop' | 'animalHead';
+export type LookableKind = 'prop' | 'animalHead' | 'triangle';
 
 /** Where in the room to hang it — resolved against the room's dims so it always
  *  sits a safe inset off a real wall, whatever the room's size. */
@@ -64,7 +64,7 @@ export const LOOKABLES: Lookable[] = [
     anchor: 'right',
     label: 'a dented stockpot',
     glyph: '🍲',
-    story: "Something's still warm in here. Nobody's cooked in years. Try not to think about it.",
+    story: 'B flat.',
   },
   {
     id: 'hallway-look',
@@ -81,7 +81,8 @@ export const LOOKABLES: Lookable[] = [
     anchor: 'back',
     label: 'a mislabeled drawer',
     glyph: '🗄️',
-    story: 'The tab reads YOU. The drawer is empty. For now.',
+    story:
+      'The tab reads YOU. Inside is the little metal thing that used to be on the end of your shoelace.',
   },
   {
     id: 'jukebox-look',
@@ -100,12 +101,22 @@ export const LOOKABLES: Lookable[] = [
     story: "It boots for a second when you're not looking. You've decided not to look.",
   },
   {
+    id: 'max-triangle',
+    room: 'internet',
+    kind: 'triangle',
+    label: 'Max’s triangle',
+    glyph: '△',
+    story: 'Website triangle by you. Check the credits upstairs.',
+    prompt: 'Press E to play the triangle',
+  },
+  {
     id: 'internet-look',
     room: 'internet',
     anchor: 'back-right',
     label: 'a guestbook terminal',
     glyph: '📟',
-    story: '347 signatures, all in your handwriting. You remember signing exactly none of them.',
+    story:
+      'Max Horwich helped me build a website before he knew my name or what I looked like. He flew from New York to San Diego and played triangle at my wedding.',
   },
   // ── the studio wing ───────────────────────────────────────────────────────
   {
@@ -122,7 +133,7 @@ export const LOOKABLES: Lookable[] = [
     anchor: 'left',
     label: 'a mic left hot',
     glyph: '🎙️',
-    story: "It's still on. It's always still on. Say something nice.",
+    story: 'From the other side of the glass, very clearly, “Can he hear us?”',
   },
   {
     id: 'controlroom-look',
@@ -138,8 +149,7 @@ export const LOOKABLES: Lookable[] = [
     anchor: 'back',
     label: 'an unlabeled reel',
     glyph: '📼',
-    story:
-      'The box says MASTER: DO NOT ERASE. It plays back as pure silence. Or you just can’t hear it yet.',
+    story: 'Thirty feet of tape and then somebody takes a breath.',
   },
   {
     id: 'listening-look',
@@ -148,7 +158,7 @@ export const LOOKABLES: Lookable[] = [
     label: 'the visitor’s book',
     glyph: '📖',
     story:
-      'A museum guest book on a little stand. One entry, over and over, in the same hand: “came back for the songs.” The pen is warm.',
+      '“Looking for the song my dad had on a CD in his truck. It went da da dada da.” Below it, in different ink, “Track 4.”',
   },
   {
     id: 'lounge-look',
@@ -174,7 +184,7 @@ export const LOOKABLES: Lookable[] = [
     anchor: 'back',
     label: 'an untitled painting',
     glyph: '🖼️',
-    story: "It's a painting of you looking at it. The paint is still wet. You haven't touched it.",
+    story: 'It’s a painting of you looking at it. The paint is still wet.',
   },
   {
     id: 'daydream-look',
@@ -183,7 +193,7 @@ export const LOOKABLES: Lookable[] = [
     height: 1.4,
     label: 'a very soft cloud',
     glyph: '☁️',
-    story: 'You could nap here forever. That is the trap. It is a nice trap.',
+    story: 'There’s a cool side.',
   },
   {
     id: 'dicepit-look',
@@ -226,8 +236,7 @@ export const LOOKABLES: Lookable[] = [
     height: 1.3,
     label: 'the take-a-number spool',
     glyph: '🎫',
-    story:
-      'You pull A-899. The board says NOW SERVING 404. You do the arithmetic, then decide not to. There are chairs. There is time.',
+    story: 'You pull A-899. The board says NOW SERVING 404.',
   },
   {
     id: 'grassrooms-look',
@@ -236,7 +245,7 @@ export const LOOKABLES: Lookable[] = [
     height: 1.2,
     label: 'a patch of astroturf',
     glyph: '🌱',
-    story: "Warm, plastic, and it smells like a birthday. Nobody's birthday. A birthday.",
+    story: 'Between the plastic blades, one very determined blade of grass.',
   },
   {
     id: 'theremin-look',
@@ -253,8 +262,7 @@ export const LOOKABLES: Lookable[] = [
     height: 2.0,
     label: 'a planet close enough to touch',
     glyph: '🪐',
-    story:
-      "It drifts off the instant you reach. The old machines promised worlds like this in the browser in '96, navigable, 3D. You're late; it waited for you.",
+    story: 'Down there, on the night side, a little string of headlights comes around a bend.',
   },
   // ── the shrine / grass thread ─────────────────────────────────────────────
   {
@@ -272,7 +280,8 @@ export const LOOKABLES: Lookable[] = [
     height: 2.2,
     label: 'a service phone',
     glyph: '📞',
-    story: 'It rings once, every time you turn away. The next train is always the next train.',
+    story:
+      'You can hear a guy on the platform trying to describe where he is to somebody. You can hear the other guy, too.',
   },
   {
     id: 'terminus-look',
@@ -324,7 +333,7 @@ export const LOOKABLES: Lookable[] = [
     anchor: 'right',
     label: 'a coin-op telescope',
     glyph: '🔭',
-    story: 'Point it anywhere. It always finds the ocean. It really wants you to see the ocean.',
+    story: 'Somebody’s got it trained on a burrito on a bench.',
   },
   {
     id: 'garden-look',
@@ -344,8 +353,7 @@ export const LOOKABLES: Lookable[] = [
     eyeColor: '#8fd0e6',
     label: 'a stone koi',
     glyph: '🐟',
-    story:
-      'Carved into the wall mid-leap. Its eye is wet. It is always mid-leap. It is watching the leap.',
+    story: 'Somebody put a penny in its mouth.',
   },
   {
     id: 'bamboo-look',
@@ -365,8 +373,7 @@ export const LOOKABLES: Lookable[] = [
     height: 1.1,
     label: 'a lost sock',
     glyph: '🧦',
-    story:
-      'Deep in the plastic warren. Someone came down here once and never fully came back up. Fun, though.',
+    story: 'Yours.',
   },
   {
     id: 'turtle-look',
@@ -387,8 +394,7 @@ export const LOOKABLES: Lookable[] = [
     height: 2.2,
     label: 'the caution light',
     glyph: '🚦',
-    story:
-      "It blinks amber over nobody, directing traffic that left in 1994. It's very good at its job.",
+    story: 'You wait for it to turn green. It only has the one bulb.',
   },
   {
     id: 'diner-look',
@@ -399,8 +405,7 @@ export const LOOKABLES: Lookable[] = [
     eyeColor: '#bfe3ef',
     label: 'a singing bass',
     glyph: '🐠',
-    story:
-      'Mounted by the register. Press the button. It knows a song you almost remember. Almost.',
+    story: 'The motor’s shot. If you open and close his mouth for him he’ll do the whole song.',
   },
   {
     id: 'bar-look',
@@ -409,8 +414,7 @@ export const LOOKABLES: Lookable[] = [
     height: 1.5,
     label: 'a book left on the bar',
     glyph: '📖',
-    story:
-      'RAY TRACING, hardcover, spine uncracked. A mirror that reflects nothing, bottles that never quite line up, someone here is aspirational. Buy them a drink.',
+    story: 'RAY TRACING. Someone’s tucked a cocktail napkin in the chapter on mirrors.',
   },
   {
     id: 'mainstreetday-look',
@@ -448,7 +452,7 @@ export const LOOKABLES: Lookable[] = [
     anchor: 'back',
     label: 'a window seat',
     glyph: '🪟',
-    story: 'The sea is out there doing sea things. It waved. You’re fairly sure it waved.',
+    story: 'Two dolphins. No, three.',
   },
   {
     id: 'moonlight-look',
@@ -466,7 +470,7 @@ export const LOOKABLES: Lookable[] = [
     anchor: 'left',
     label: 'a disposable camera',
     glyph: '📷',
-    story: 'One shot left. Point it at the day. Some days are worth the last frame.',
+    story: 'One shot left. Everybody get in.',
   },
   {
     id: 'california-look',
@@ -484,8 +488,7 @@ export const LOOKABLES: Lookable[] = [
     height: 0.7,
     label: 'a curious crab',
     glyph: '🦀',
-    story:
-      'Holding a tiny pearl and a tinier grudge. Offer it a compliment. It drives a hard bargain.',
+    story: 'He’s got a piece of your sandwich. He’s trying to take it home sideways.',
   },
   {
     id: 'zoo-look',
@@ -528,6 +531,8 @@ export function resolveLookablePos(
   l: Lookable,
   dims: { halfW: number; halfD: number },
 ): [number, number, number] {
+  // Hang the triangle just off the aisle. Keep the sign at the far end visible.
+  if (l.kind === 'triangle') return [-0.42, 1.66, 1.6];
   const inset = 0.85;
   const x = dims.halfW - inset;
   const z = dims.halfD - inset;

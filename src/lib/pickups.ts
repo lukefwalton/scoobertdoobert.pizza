@@ -64,9 +64,11 @@ export function collectInventoryItem(itemId: string): boolean {
     useMusicStore.getState().setPreferred(loopIndexForUrl(url));
     prog.unlockRadio();
     announce(
-      item.master
-        ? `${item.glyph} ${item.label} — the master itself · plays hi-fi · +1 luck`
-        : `${item.glyph} ${item.label} — give it a spin · +1 luck`,
+      item.bonusTape
+        ? '📼 A Little Hug · DEMO · Redo at home. Kids screaming.'
+        : item.master
+          ? `${item.glyph} ${item.label} — the master itself · plays hi-fi · +1 luck`
+          : `${item.glyph} ${item.label} — give it a spin · +1 luck`,
       'luck',
     );
   } else {

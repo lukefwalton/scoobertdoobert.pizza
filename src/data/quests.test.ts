@@ -35,6 +35,16 @@ const COLD: Progress = {
 };
 
 describe('quests', () => {
+  it('keeps the original seven-tape ending and counts the June Lake demo separately', () => {
+    const quest = QUESTS.find((q) => q.id === 'collect-tapes')!;
+    const original = CASSETTE_IDS.filter((id) => id !== 'tape-little-hug');
+    expect(CASSETTE_IDS).toContain('tape-little-hug');
+    expect(quest.done({ ...COLD, itemsHeld: original })).toBe(true);
+    expect(quest.done({ ...COLD, itemsHeld: [...original.slice(1), 'tape-little-hug'] })).toBe(
+      false,
+    );
+  });
+
   it('every quest is undone on a cold progress', () => {
     for (const { quest, done } of questStatus(COLD)) {
       expect(done, `${quest.id} should be undone when nothing is recorded`).toBe(false);

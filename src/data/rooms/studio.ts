@@ -70,6 +70,7 @@ export const STUDIO_ROOMS: Room[] = [
     dims: { halfW: 6, halfD: 5, height: 3.6, eye: EYE },
     // Cool console dark washed in meter-glow — bluish, dim, focused.
     palette: { background: '#0c1016', fog: '#121823', fogNear: 4, fogFar: 26 },
+    pickups: [{ itemId: 'tape-little-hug', position: [-3.15, 1, 3.85] }],
     // No forced Room.song: this is the MIXING room — faders down, you monitor
     // whatever you carried in. "Information" stays a jukebox seed (always on the
     // dial); its master tape is collectible next door in the vault.

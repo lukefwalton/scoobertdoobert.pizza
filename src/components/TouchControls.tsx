@@ -44,6 +44,8 @@ export function TouchControls() {
       door: s.nearDoor,
       interactable: s.nearInteractable,
       tv: s.nearTv,
+      bench: s.nearRestoreBench,
+      lookable: s.nearLookable,
       arcade: s.nearArcade,
       hotspot: s.nearHotspot,
       npc: s.nearNpc,
@@ -123,55 +125,23 @@ export function TouchControls() {
 
   // Context button: the nearest interaction, in the SAME priority as the DOM
   // prompts. (Collectibles have no verb — you walk over them.)
-  const hasInteract =
-    near.door ||
-    near.interactable ||
-    near.tv ||
-    near.arcade ||
-    near.hotspot ||
-    near.npc ||
-    near.entity;
-  // The visible touch verb for an interactable, DERIVED from its kind (not hardcoded
-  // "Ring") so a switch/orb reads right; the accessible name uses the full label.
-  const interactVerb =
-    near.interactable?.kind === 'switch'
-      ? 'Flip'
-      : near.interactable?.kind === 'orb'
-        ? 'Touch'
-        : 'Ring';
-  const label = near.door
-    ? 'Enter'
-    : near.interactable
-      ? interactVerb
-      : near.tv
-        ? 'TV'
-        : near.arcade
-          ? 'Play'
-          : near.hotspot
-            ? 'Look'
-            : near.npc
-              ? 'Talk'
-              : near.entity
-                ? 'Dance'
-                : 'Use';
-  const idle = !hasInteract;
-  // A words-only accessible name for the context button. A phone screen-reader
-  // user taps this, so it must read.
-  const actionAria = near.door
-    ? 'Enter door'
-    : near.interactable
-      ? near.interactable.label
-      : near.tv
-        ? 'Watch TV'
-        : near.arcade
-          ? 'Play cabinet'
-          : near.hotspot
-            ? 'Look'
-            : near.npc
-              ? 'Talk'
-              : near.entity
-                ? 'Dance'
-                : 'Interact';
+  const [label, actionAria] = (() => {
+    if (near.door) return ['Enter', 'Enter door'];
+    if (near.interactable) {
+      const { kind, label } = near.interactable;
+      return [kind === 'switch' ? 'Flip' : kind === 'orb' ? 'Touch' : 'Ring', label];
+    }
+    if (near.tv) return ['TV', 'Watch TV'];
+    if (near.bench) return ['Restore', 'Restore recording'];
+    if (near.arcade) return ['Play', 'Play cabinet'];
+    if (near.hotspot) return ['Look', 'Look'];
+    if (near.npc) return ['Talk', 'Talk'];
+    if (near.entity) return ['Dance', 'Dance'];
+    if (near.lookable === 'max-triangle') return ['Play', 'Play triangle'];
+    if (near.lookable) return ['Look', 'Look'];
+    return ['Use', 'Interact'];
+  })();
+  const idle = label === 'Use';
 
   // NOTE: no aria-hidden on the container — these are focusable buttons a phone
   // screen-reader user can tap, so hiding the subtree would be the aria-hidden-focus

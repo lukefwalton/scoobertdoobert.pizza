@@ -7,6 +7,9 @@ import { useSceneStore } from '../state/sceneStore';
 import { useDispose } from '../lib/useDispose';
 import { exposeTestGlobal, isDebugEntrance } from '../lib/testHooks';
 import { audio } from '../audio/engine';
+import { activateCurio, triangleStrikes } from '../lib/worldActions';
+import { flatMat } from './ps1';
+import { inputFrozen } from './inputFrozen';
 import { noteToFreq } from '../lib/chimes';
 
 // ───────────────────────────────────────────────────────────────────────────
@@ -90,12 +93,18 @@ export function Lookables({ room }: { room: Room }) {
     <>
       {placed.map(({ l, pos }) => (
         <group key={l.id} position={pos}>
-          {l.kind === 'animalHead' ? <AnimalHead look={l} /> : <Curio />}
+          {l.kind === 'triangle' ? (
+            <WeddingTriangle />
+          ) : l.kind === 'animalHead' ? (
+            <AnimalHead look={l} />
+          ) : (
+            <Curio />
+          )}
           {/* invisible, generous click target */}
           <mesh
             onClick={(e) => {
               e.stopPropagation();
-              useSceneStore.getState().openLookableDialog(l.id);
+              activateCurio(l.id);
             }}
             onPointerOver={() => {
               document.body.style.cursor = "url('/cursor.cur'), pointer";
@@ -196,6 +205,71 @@ function AnimalHead({ look }: { look: Lookable }) {
           </mesh>
         </group>
       ))}
+    </group>
+  );
+}
+
+// Max's wedding instrument. Three lengths of steel with the lower right bend
+// left open. The beater springs back faster than the triangle settles.
+function WeddingTriangle() {
+  const swing = useRef<THREE.Group>(null);
+  const stick = useRef<THREE.Group>(null);
+  const seen = useRef(triangleStrikes);
+  const age = useRef(10);
+  const steel = useMemo(() => {
+    const mat = flatMat('#fff4b0');
+    mat.emissive.set('#ffda77');
+    return mat;
+  }, []);
+  const silver = useMemo(() => {
+    const mat = flatMat('#cbecff');
+    mat.emissive.set('#80cef2');
+    return mat;
+  }, []);
+  useDispose(steel, silver);
+  useFrame((_, dt) => {
+    if (inputFrozen() || !swing.current || !stick.current) return;
+    age.current += dt;
+    if (seen.current !== triangleStrikes) {
+      seen.current = triangleStrikes;
+      age.current = 0;
+    }
+    const t = age.current;
+    swing.current.rotation.z = -0.24 * Math.sin(t * 10) * Math.exp(-2.2 * t);
+    stick.current.rotation.z = 0.52 + 0.57 * Math.exp(-16 * t);
+    steel.emissiveIntensity = 0.8 + Math.exp(-5 * t);
+  });
+  return (
+    <group position-y={0.49}>
+      <mesh position-y={1.43} material={silver}>
+        <boxGeometry args={[0.034, 2.86, 0.034]} />
+      </mesh>
+      <mesh position={[0.1, 0.28, 0]} rotation-z={-0.18} material={steel}>
+        <boxGeometry args={[0.27, 0.14, 0.016]} />
+      </mesh>
+      <group ref={swing}>
+        {[-1, 1].map((side) => (
+          <mesh
+            key={side}
+            material={steel}
+            rotation-z={(side * Math.PI) / 6}
+            position={[side * 0.28, -0.485, 0]}
+          >
+            <cylinderGeometry args={[0.038, 0.038, 1.16, 6]} />
+          </mesh>
+        ))}
+        <mesh material={steel} rotation-z={Math.PI / 2} position={[-0.08, -0.97, 0]}>
+          <cylinderGeometry args={[0.038, 0.038, 0.98, 6]} />
+        </mesh>
+      </group>
+      <group ref={stick} position={[0.81, -0.87, 0.055]}>
+        <mesh material={silver} position-y={0.3}>
+          <cylinderGeometry args={[0.018, 0.018, 0.65, 5]} />
+        </mesh>
+        <mesh material={steel}>
+          <cylinderGeometry args={[0.036, 0.036, 0.22, 6]} />
+        </mesh>
+      </group>
     </group>
   );
 }

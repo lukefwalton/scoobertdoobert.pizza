@@ -38,7 +38,7 @@ export const JUKEBOX_TRACKS: JukeboxTrack[] = (catalog as { slug: string; title:
 /** The shipped lo-fi loop for a track slug. */
 export const jukeboxTrackUrl = (slug: string): string => `/audio/jukebox/${slug}.mp3`;
 
-/** The clean HI-FI variant (the restoration reward), same 18 s of the same
+/** The clean HI-FI variant (the restoration reward), same cut of the same
  *  master, rendered without the tape pass / hiss / crush (44.1 kHz stereo). */
 export const hifiTrackUrl = (slug: string): string => `/audio/jukebox/hifi/${slug}.mp3`;
 
@@ -52,7 +52,7 @@ export const slugForTrackUrl = (url: string | null): string | null => {
   return m ? m[1] : null;
 };
 
-/** Is this a "find it in its room" song (owned by some Room.song), vs an
+/** Is this a "find it in its room" song (room soundtrack or bonus tape), vs an
  *  always-available seed track? */
 export const isRoomSong = (slug: string): boolean => ROOM_SONG_SLUGS.has(slug);
 

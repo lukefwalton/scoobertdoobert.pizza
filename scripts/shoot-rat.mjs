@@ -22,6 +22,10 @@ const holdUntil = async (selector, keys, timeout = 12000) => {
   return ok;
 };
 
+// shoot:turtle walks up to the mic. Pick up that save on the next visit.
+await page.addInitScript(() => {
+  localStorage.setItem('sdp_progress_v1', JSON.stringify({ secretsFound: ['turtle-stage'] }));
+});
 await page.goto(base + '/?room=hallway&debug=1', { waitUntil: 'networkidle' });
 await page
   .waitForSelector('.hud-menu-btn', { timeout: 15000 })
@@ -71,6 +75,21 @@ if (settled) {
     dialogOpen = !!dlg;
     if (!dialogOpen) bad('rat: pressing E did not open the dialogue box');
     else {
+      const rat = page.getByRole('dialog', { name: 'the rat' });
+      const reply = async (line, button) => {
+        if (!(await rat.getByText(line, { exact: true }).count())) bad('rat: missing ' + line);
+        await rat.getByRole('button', { name: button, exact: true }).click({ timeout: 5000 });
+      };
+      await reply('Saw you at the Turtle.', 'How’d it sound?');
+      // A walkout before the punch line should leave the exchange available.
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('e');
+      await reply('Saw you at the Turtle.', 'How’d it sound?');
+      await reply('Little bassy.', 'Where were you?');
+      await page.screenshot({ path: '.shots/rat-review.png' });
+      await reply('In the wall.', '…thanks, rat');
+      await page.keyboard.press('e');
+      await rat.locator('.hud-dialog__nudge').waitFor({ timeout: 5000 });
       const nudge = await page.$('.hud-dialog__nudge');
       const txt = nudge ? ((await nudge.textContent()) ?? '').trim() : '';
       nudgeShown = txt.length > 0;

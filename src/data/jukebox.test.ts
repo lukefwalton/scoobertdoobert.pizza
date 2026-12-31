@@ -28,6 +28,12 @@ describe('jukebox song discovery (visibleJukeboxTracks)', () => {
     expect(slugs(visibleJukeboxTracks([aRoomSong]))).toContain(aRoomSong);
   });
 
+  it('keeps the June Lake cut off the dial until the cassette is found', () => {
+    const song = 'a-little-hug';
+    expect(slugs(visibleJukeboxTracks([]))).not.toContain(song);
+    expect(slugs(visibleJukeboxTracks([song]))).toContain(song);
+  });
+
   it('preserves catalog order (a stable dial), never duplicates', () => {
     const all = [...ROOM_SONG_SLUGS];
     const visible = visibleJukeboxTracks(all);
