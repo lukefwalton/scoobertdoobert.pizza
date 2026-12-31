@@ -95,11 +95,38 @@ if (settled) {
       nudgeShown = txt.length > 0;
       if (!nudgeShown) bad('rat: dialogue had no objective nudge');
       await page.screenshot({ path: '.shots/rat.png' });
-      // Esc closes it.
+      await rat.getByRole('button', { name: 'Too much bass?' }).click({ timeout: 5000 });
+      await reply('God no. I put my bed there.', 'You heard the whole set?');
+      await reply('Hang on. I’ll rewind it.', 'You bootlegged my show?');
+      await reply('I recorded my living room. You were in it.', 'Lemme hear.');
+      const button = (name) => rat.getByRole('button', { name, exact: true });
+      await button('Knock 1').click({ timeout: 5000 });
+      await button('Knock 6').click({ timeout: 5000 });
+      await button('▶ Play').click({ timeout: 10000 });
+      await button('In the room').click({ timeout: 5000 });
+      await button('seven').click({ timeout: 10000 });
+      await button('Save take').click({ timeout: 5000 });
+      await page.screenshot({ path: '.shots/rat-tape.png' });
+      if (
+        !(await page.evaluate(
+          () => window.__sdpMusicSuppressed && localStorage.getItem('sdp_wall_v1') === '7-16R',
+        ))
+      )
+        bad('rat: tape did not duck the radio and save the part');
+      // Esc closes the deck too, releasing the radio.
+
       await page.keyboard.press('Escape');
       await page.waitForTimeout(200);
       if (await page.$('.hud-dialog[aria-label="the rat"]'))
         bad('rat: Escape did not close the dialogue box');
+      if (await page.evaluate(() => window.__sdpMusicSuppressed)) bad('rat: radio still ducked');
+      await page.keyboard.press('e');
+      await button('Play our tape').click({ timeout: 5000 });
+      if ((await button('Knock 6').getAttribute('aria-pressed')) !== 'true')
+        bad('rat: lost our part');
+      await button('Eject').click({ timeout: 5000 });
+      await rat.locator('.hud-dialog__nudge').waitFor({ timeout: 5000 });
+      await page.keyboard.press('Escape');
     }
   }
 }

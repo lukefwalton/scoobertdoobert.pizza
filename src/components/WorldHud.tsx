@@ -28,7 +28,8 @@ import { LOOP_OPTIONS } from '../data/music';
 import { useMusicStore } from '../state/musicStore';
 import { ScoreHud } from './ScoreHud';
 import { exposeTestGlobal } from '../lib/testHooks';
-import { ratDialogue, TURTLE_REVIEW, type RatDialogue } from '../data/dialogue';
+import { BOOTLEG, ratDialogue, TURTLE_REVIEW, type RatDialogue } from '../data/dialogue';
+import WallDeck from './WallDeck';
 import { YoutubeFacade } from './YoutubeFacade';
 import { ArcadeModal } from './ArcadeModal';
 import { SaveSanDiegoLevel } from './SaveSanDiegoLevel';
@@ -693,19 +694,39 @@ function RatConversation({
   close: () => void;
 }) {
   const [step, setStep] = useState(review ? 0 : -1);
-  const turn = TURTLE_REVIEW[step];
+  const asked = useProgressStore((s) => s.secretsFound.includes('turtle-review'));
+  const recorded = useProgressStore((s) => s.secretsFound.includes('turtle-duet'));
+  const first = TURTLE_REVIEW.length;
+  const last = first + BOOTLEG.length;
+  const tape = step === last;
+  const launch = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (tape) launch.current?.focus({ preventScroll: true });
+  }, [tape]);
+  if (tape)
+    return (
+      <div className="window-body" tabIndex={-1} ref={launch}>
+        <WallDeck />
+        <button onClick={() => setStep(-1)}>Eject</button>
+      </div>
+    );
+  const bootleg = asked && (
+    <button onClick={() => setStep(recorded ? last : first)}>
+      {recorded ? 'Play our tape' : 'Too much bass?'}
+    </button>
+  );
+  const turn = step < first ? TURTLE_REVIEW[step] : BOOTLEG[step - first];
   if (turn) {
     const reply = () => {
-      if (step === TURTLE_REVIEW.length - 1) return close();
+      if (step === first - 1) return close();
       setStep(step + 1);
-      if (step + 1 === TURTLE_REVIEW.length - 1)
-        useProgressStore.getState().findSecret('turtle-review');
+      if (step + 1 === first - 1) useProgressStore.getState().findSecret('turtle-review');
     };
     return (
       <div className="window-body">
         <p aria-live="polite">{turn[0]}</p>
         <p>
-          <button onClick={reply}>{turn[1]}</button>{' '}
+          <button onClick={reply}>{turn[1]}</button> {step === first - 1 && bootleg}{' '}
           <button onClick={() => setStep(-1)}>Where do I go?</button>
         </p>
       </div>
@@ -719,7 +740,7 @@ function RatConversation({
         <span aria-hidden="true">🐀</span> <i>{lines.tidbit}</i>
       </p>
       <p>
-        <button onClick={close}>…thanks, rat</button>
+        {bootleg} <button onClick={close}>…thanks, rat</button>
       </p>
     </div>
   );

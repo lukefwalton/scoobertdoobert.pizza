@@ -1,0 +1,339 @@
+/* A two-ink bill taped to the dark side of the wall. */
+.wall-page {
+  min-height: 100vh;
+  padding: clamp(12px, 4vh, 40px) 10px;
+  background:
+    radial-gradient(#3d3930 0.85px, transparent 1px) 0 0/5px 5px,
+    #1a1916;
+  color: #1d1915;
+}
+.wall-bill {
+  position: relative;
+  width: min(462px, 100%);
+  padding: clamp(14px, 4vw, 25px);
+  margin: auto;
+  background: #ffedbd;
+  box-shadow:
+    6px 8px #0b0a08,
+    inset 0 0 40px #eec889;
+  border: 1px solid #191411;
+  font:
+    17px/1.24 Georgia,
+    'Times New Roman',
+    serif;
+}
+.wall-bill::before,
+.wall-bill::after {
+  position: absolute;
+  content: '';
+  top: -7px;
+  left: 5%;
+  width: 24%;
+  height: 22px;
+  transform: rotate(-9deg);
+  background: rgba(210, 182, 130, 0.8);
+  box-shadow: inset 0 1px #fae99988;
+}
+.wall-bill::after {
+  left: auto;
+  right: 5%;
+  transform: rotate(8deg);
+}
+.wall-door,
+.wall-date,
+.wall-bill footer {
+  font:
+    bold clamp(11px, 3vw, 14px)/1.2 'Courier New',
+    monospace;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.wall-door {
+  border-block: 3px solid currentColor;
+  padding: 5px 0;
+}
+.wall-bill h1 {
+  font:
+    1000 clamp(23px, 8vw, 40px)/1 'Arial Black',
+    Arial,
+    Helvetica,
+    sans-serif;
+  color: #b12b16;
+  text-shadow: 1px 1px #b12b16;
+  text-align: center;
+  letter-spacing: 0.005em;
+  margin: 10px -4px 13px;
+  transform: scaleY(1.23);
+}
+.wall-date {
+  background: #211d17;
+  color: #ffedbd;
+  padding: 6px 8px;
+}
+.wall-date b {
+  font-size: 1.3em;
+}
+.wall-quote {
+  margin: 14px 0;
+}
+.wall-quote p {
+  margin: 2px 0;
+}
+.wall-quote p:last-child {
+  font-weight: bold;
+  text-align: right;
+}
+.wall-bill footer {
+  margin-top: 17px;
+  padding-top: 12px;
+  border-top: 2px dashed currentColor;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.wall-bill footer a {
+  color: inherit;
+}
+.wall-bill footer a:hover {
+  color: #9d2b12;
+}
+/* Recorder, also inside the hallway conversation. */
+.hud-dialog:has(.wall-unit) {
+  z-index: 84; /* keep the tape above ambient HUD toasts */
+  width: min(444px, 96vw);
+  max-height: 92vh;
+  max-height: 92dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.wall-unit {
+  font:
+    16px/1.3 Georgia,
+    serif;
+  color: #211b15;
+}
+.wall-deck {
+  padding: clamp(9px, 2.8vw, 17px);
+  background: linear-gradient(#393833, #211f1b);
+  box-shadow:
+    inset 0 1px 1px #949189,
+    0 3px #13100c;
+  border: 2px solid #14130f;
+  border-radius: 7px;
+  color: #f9ebc5;
+}
+.wall-shell {
+  border: 3px solid #10100f;
+  outline: 1px solid #6b655e;
+  border-radius: 6px;
+  padding: 10px 6% 15px;
+  background: linear-gradient(
+    177deg,
+    #191815 46%,
+    #e2a739 46% 53%,
+    #cb5b2b 53% 60%,
+    #8a2919 60% 67%,
+    #191815 67%
+  );
+}
+.wall-sticker {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+  flex-wrap: wrap;
+  transform: rotate(-1deg);
+  background: #f3e6c5;
+  margin: 0 -3% 12px;
+  color: #2a271d;
+  font:
+    bold italic clamp(12px, 3.1vw, 15px)/1.1 'Courier New',
+    monospace;
+  padding: 5px 6px;
+}
+.wall-sticker b {
+  color: #962713;
+}
+.wall-tape {
+  background: #11110f;
+  border-radius: 44px;
+  border: 2px solid #635e52;
+  max-width: 190px;
+  margin: auto;
+  padding: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font:
+    bold 12px 'Courier New',
+    monospace;
+}
+.wall-tape i {
+  display: block;
+  width: 34px;
+  height: 34px;
+  border: 4px solid #e4d5ae;
+  box-shadow: 0 0 0 1px #423e36;
+  background:
+    radial-gradient(circle, #100e0b 0 37%, transparent 40%),
+    repeating-conic-gradient(#e4d5ae 0 18deg, #271f19 18deg 60deg);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wall-tape[data-rolling='true'] i {
+    animation: wall-wind 3.8s linear infinite;
+  }
+}
+@keyframes wall-wind {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.wall-transport,
+.wall-pads,
+.wall-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+.wall-transport {
+  margin-top: 12px;
+}
+.wall-deck button {
+  min-width: 0;
+  min-height: 39px;
+  padding: 4px 1px;
+  font:
+    bold 13px/1.15 Arial,
+    sans-serif;
+  border: 1px solid #100e0a;
+  background: #e4d7b9;
+  color: #191610;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 2px #fff2d5,
+    0 3px #080705;
+  touch-action: manipulation;
+}
+.wall-deck button:disabled {
+  background: #494740;
+  color: #d1cab7;
+  text-shadow: none;
+  box-shadow: none;
+}
+.wall-deck button[aria-pressed='true'],
+.wall-deck button:not(:disabled):active {
+  background: #ff8b4c;
+  color: #181206;
+  box-shadow: inset 0 3px #a94e1c;
+  transform: translateY(2px);
+}
+.wall-deck button:focus-visible {
+  outline: 2px dashed #fff6af;
+  outline-offset: 2px;
+}
+.wall-transport button:first-child:not(:disabled) {
+  background: #96d5b3;
+  box-shadow:
+    inset 0 2px #bdefcc,
+    0 3px #080705;
+}
+.wall-invite {
+  margin: 17px 0 9px;
+  text-align: center;
+  font-size: 15px;
+}
+.wall-pads {
+  gap: 3px;
+}
+.wall-pads button {
+  font:
+    bold 16px 'Courier New',
+    monospace;
+  min-height: 46px;
+  position: relative;
+  background: #bdb8ae;
+}
+.wall-pads button:nth-child(odd)[aria-pressed='false'] {
+  background: #efe2c1;
+}
+.wall-pads button[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: calc(50% - 2.5px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #17120a;
+}
+.wall-pads button[data-head='true']::after {
+  position: absolute;
+  content: '';
+  height: 4px;
+  background: #2d1b10;
+  left: 20%;
+  right: 20%;
+  bottom: 4px;
+}
+.wall-meter {
+  display: flex;
+  justify-content: space-between;
+  font:
+    bold 12px 'Courier New',
+    monospace;
+  color: #cbc5b8;
+  margin: 11px 0 13px;
+}
+.wall-meter span[data-on='true'] {
+  color: #ff975a;
+  text-decoration: underline;
+}
+.wall-buttons button {
+  background: #b8b7ae;
+  min-height: 36px;
+}
+.wall-deck input {
+  width: 100%;
+  margin-top: 8px;
+  font: 14px monospace;
+}
+.wall-note {
+  margin: 17px 0 9px;
+}
+.wall-unit .wall-note button,
+.wall-unit .wall-insert button {
+  display: inline;
+  color: #902009;
+  font: inherit;
+  font-weight: bold;
+  text-decoration: underline;
+  min-width: 0;
+  min-height: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  border: none;
+}
+.wall-note button:focus-visible,
+.wall-insert button:focus-visible {
+  outline: 2px dotted currentColor;
+}
+.wall-insert {
+  border-top: 1px solid;
+  padding: 6px 0;
+  margin: 10px 0;
+}
+.wall-insert p {
+  margin: 5px 0;
+}
+@media (max-width: 370px) {
+  .wall-deck button {
+    font-size: 12px;
+  }
+  .wall-invite {
+    font-size: 14px;
+  }
+  .wall-shell {
+    padding-inline: 4%;
+  }
+}

@@ -47,6 +47,7 @@ export function PlainFloor({ floor }: { floor: Floor }) {
   const mounted = useMounted();
   const greeting = useProgressStore(selectRatGreeting);
   const playedTriangle = useProgressStore((s) => s.secretsFound.includes('max-triangle'));
+  const duet = useProgressStore((s) => s.secretsFound.includes('turtle-duet'));
   const remembersYou = mounted ? greeting : null;
   // "What you did IN the game changes the shop" (Luke) — the first surface tell
   // keyed to the game layer: once your LUCK is high, someone's taped a clover to
@@ -311,6 +312,12 @@ export function PlainFloor({ floor }: { floor: Floor }) {
               Wedding triangle by Max Horwich.
               <br />
               Website triangle by you.
+            </>
+          )}
+          {mounted && duet && (
+            <>
+              <br />
+              Percussion by <a href="/wall">you &amp; the rat</a>.
             </>
           )}
         </p>

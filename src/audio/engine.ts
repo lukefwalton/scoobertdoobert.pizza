@@ -315,6 +315,15 @@ class PizzaAudio {
     this.maybeStart();
   }
 
+  /** A deck can also play on /wall, where there is no boot track to open
+   * the master. Keep both the game and the standalone player under its limiter. */
+  tapeOutput() {
+    this.unlock();
+    if (!this.ctx || !this.master) return null;
+    this.applyGain();
+    return { ctx: this.ctx, out: this.master };
+  }
+
   /** Start the loop iff everything lines up: unlocked, decoded, unmuted, idle. */
   private maybeStart(): void {
     if (this.unlocked && this.ready && !this.muted && !this.started) this.startBootLoop();

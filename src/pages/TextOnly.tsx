@@ -98,6 +98,9 @@ export default function TextOnly() {
       <hr />
 
       <p>
+        <a href="/wall">Live in the Wall</a> — make a tape with the rat.
+      </p>
+      <p>
         Want every link, everywhere? <a href="/links">Complete link archive</a> &mdash; streaming,
         press, podcast, releases, and live shows.
       </p>

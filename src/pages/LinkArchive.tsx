@@ -105,7 +105,8 @@ export default function LinkArchive() {
 
       <p>
         On-site oddities: <a href="/basement-stairs">the basement stairs are unlocked</a> &mdash; a
-        self-guided tour of the rooms under the shop.
+        self-guided tour of the rooms under the shop. The rat asked me to{' '}
+        <a href="/wall">plug his record</a>.
       </p>
       <p>
         <a href="/">&laquo; Back to the storefront</a>

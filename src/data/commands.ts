@@ -446,7 +446,15 @@ export const COMMANDS: Command[] = [
         'the rat pays rent.',
         'the rat does not flee anymore.',
         'the rat is looking at you.',
+        'the rat would like you to type `bootleg`.',
       ],
+    }),
+  },
+  {
+    name: 'bootleg',
+    run: () => ({
+      output: ['rewinding the living room…'],
+      action: { type: 'navigate', href: '/wall' },
     }),
   },
   {

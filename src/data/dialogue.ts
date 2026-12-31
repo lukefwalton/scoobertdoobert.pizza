@@ -29,6 +29,12 @@ export const TURTLE_REVIEW = [
   ['In the wall.', '…thanks, rat'],
 ] as const;
 
+export const BOOTLEG = [
+  ['God no. I put my bed there.', 'You heard the whole set?'],
+  ['Hang on. I’ll rewind it.', 'You bootlegged my show?'],
+  ['I recorded my living room. You were in it.', 'Lemme hear.'],
+] as const;
+
 export function ratDialogue(p: Progress): RatDialogue {
   const greeting =
     selectRatGreeting(p) ?? 'Oh — hey. Don’t mind the wall, it does that. What can I do you for?';
