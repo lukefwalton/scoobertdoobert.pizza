@@ -8,6 +8,7 @@ import { useDispose } from '../lib/useDispose';
 import { exposeTestGlobal, isDebugEntrance } from '../lib/testHooks';
 import { audio } from '../audio/engine';
 import { activateCurio, triangleStrikes } from '../lib/worldActions';
+import { useReducedMotion } from '../lib/lowPower';
 import { flatMat } from './ps1';
 import { inputFrozen } from './inputFrozen';
 import { noteToFreq } from '../lib/chimes';
@@ -212,6 +213,7 @@ function AnimalHead({ look }: { look: Lookable }) {
 // Max's wedding instrument. Three lengths of steel with the lower right bend
 // left open. The beater springs back faster than the triangle settles.
 function WeddingTriangle() {
+  const reducedMotion = useReducedMotion();
   const swing = useRef<THREE.Group>(null);
   const stick = useRef<THREE.Group>(null);
   const seen = useRef(triangleStrikes);
@@ -233,6 +235,15 @@ function WeddingTriangle() {
     if (seen.current !== triangleStrikes) {
       seen.current = triangleStrikes;
       age.current = 0;
+    }
+    // Keep the same note and credit with motion reduced. Park both pieces
+    // even if the preference changes in the middle of a strike.
+    if (reducedMotion) {
+      swing.current.rotation.z = 0;
+      stick.current.rotation.z = 0.52;
+      steel.emissiveIntensity = 0.8;
+      age.current = 10;
+      return;
     }
     const t = age.current;
     swing.current.rotation.z = -0.24 * Math.sin(t * 10) * Math.exp(-2.2 * t);
