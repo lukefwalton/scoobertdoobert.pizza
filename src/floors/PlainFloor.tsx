@@ -46,6 +46,8 @@ export function PlainFloor({ floor }: { floor: Floor }) {
   // storefront stays a safe zone (see docs/DESIGN.md "dosage").
   const mounted = useMounted();
   const greeting = useProgressStore(selectRatGreeting);
+  const playedTriangle = useProgressStore((s) => s.secretsFound.includes('max-triangle'));
+  const duet = useProgressStore((s) => s.secretsFound.includes('turtle-duet'));
   const remembersYou = mounted ? greeting : null;
   // "What you did IN the game changes the shop" (Luke) — the first surface tell
   // keyed to the game layer: once your LUCK is high, someone's taped a clover to
@@ -299,11 +301,25 @@ export function PlainFloor({ floor }: { floor: Floor }) {
         </p>
         <p className="copyright">&copy;1997 Scoobert Doobert, Inc. / The San Diego-ish Operation</p>
         <p className="credit">
-          Site by{' '}
+          Website by{' '}
           <a href="https://maxhorwich.com" target="_blank" rel="noopener noreferrer">
             Max Horwich
           </a>{' '}
           &times; Scoobert Doobert.
+          {mounted && playedTriangle && (
+            <>
+              <br />
+              Wedding triangle by Max Horwich.
+              <br />
+              Website triangle by you.
+            </>
+          )}
+          {mounted && duet && (
+            <>
+              <br />
+              Percussion by <a href="/wall">you &amp; the rat</a>.
+            </>
+          )}
         </p>
         <p className="identity">
           Scoobert Doobert is <a href="https://lukefwalton.com/">Luke F. Walton</a>

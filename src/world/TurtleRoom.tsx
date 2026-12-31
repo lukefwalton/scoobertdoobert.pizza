@@ -9,6 +9,8 @@ import {
   seededRandom,
 } from './ps1';
 import { useDispose } from '../lib/useDispose';
+import { savedTake } from '../lib/wallTake';
+import { encore } from '../audio/wallPlayer';
 import { audio } from '../audio/engine';
 import { noteToFreq } from '../lib/chimes';
 import { announce } from '../state/toastStore';
@@ -226,6 +228,7 @@ export function TurtleRoom({ room }: { room: Room }) {
   // Once per visit; the FIRST time ever banks the durable objective + luck.
   const MIC: [number, number] = [-4.6, 0];
   const cheered = useRef(false);
+  const reply = useRef<ReturnType<typeof encore>>(undefined);
   const ghostCheer = () => {
     if (cheered.current) return;
     cheered.current = true;
@@ -239,13 +242,15 @@ export function TurtleRoom({ room }: { room: Room }) {
         260 + i * 140,
       ),
     );
+    const take = savedTake();
+    if (take) reply.current = encore(take);
     const prog = useProgressStore.getState();
     if (!prog.secretsFound.includes('turtle-stage')) {
       prog.findSecret('turtle-stage');
       prog.gainLuck(2);
       announce('the room remembers — +2 LUCK', 'luck');
     } else {
-      announce('the room remembers', 'info');
+      announce(take ? 'somebody in the wall knows your part' : 'the room remembers', 'info');
     }
     exposeTestGlobal('__sdpTurtle', { cheered: true });
   };
@@ -276,6 +281,7 @@ export function TurtleRoom({ room }: { room: Room }) {
       exposeTestGlobal('__sdpGhostCheer', ghostCheer);
     }
     return () => {
+      reply.current?.stop();
       exposeTestGlobal('__sdpPokeCrt', undefined);
       exposeTestGlobal('__sdpGhostCheer', undefined);
       exposeTestGlobal('__sdpTurtle', undefined);

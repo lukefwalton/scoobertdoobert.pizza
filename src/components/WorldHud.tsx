@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useModalFocus } from '../lib/useModalFocus';
 import '../styles/hud.css';
@@ -28,7 +28,8 @@ import { LOOP_OPTIONS } from '../data/music';
 import { useMusicStore } from '../state/musicStore';
 import { ScoreHud } from './ScoreHud';
 import { exposeTestGlobal } from '../lib/testHooks';
-import { ratDialogue } from '../data/dialogue';
+import { BOOTLEG, ratDialogue, TURTLE_REVIEW, type RatDialogue } from '../data/dialogue';
+import WallDeck from './WallDeck';
 import { YoutubeFacade } from './YoutubeFacade';
 import { ArcadeModal } from './ArcadeModal';
 import { SaveSanDiegoLevel } from './SaveSanDiegoLevel';
@@ -37,7 +38,9 @@ import { SaveSanDiegoLevel } from './SaveSanDiegoLevel';
 // (98.css, with the real anchor), and the pause menu — the always-reachable
 // full links list. E interacts with a nearby hotspot; Esc opens the pause menu
 // (or closes an open dialog).
-export function WorldHud() {
+export function WorldHud({ touch }: { touch: boolean }) {
+  const verb = touch ? 'Tap' : 'Press E';
+  const prompt = (text: string) => text.replace(/^Press E /, verb + ' ');
   const near = useSceneStore((s) => s.nearHotspot);
   const open = useSceneStore((s) => s.openHotspot);
   const paused = useSceneStore((s) => s.paused);
@@ -410,17 +413,21 @@ export function WorldHud() {
       <SpellHotbar />
 
       {nearDoor && !open && !paused && !pendingRoom && (
-        <div className="hud-prompt hud-prompt--door">Press E to {nearDoor.label}</div>
+        <div className="hud-prompt hud-prompt--door">
+          {verb} to {nearDoor.label}
+        </div>
       )}
 
       {/* The escape-room bell/switch prompt — ranks just under a door (matches
           worldActions.interactNearby), so ringing it answers the same Press E. */}
       {nearInteractable && !nearDoor && !open && !paused && !pendingRoom && (
-        <div className="hud-prompt hud-prompt--interact">Press E to {nearInteractable.label}</div>
+        <div className="hud-prompt hud-prompt--interact">
+          {verb} to {nearInteractable.label}
+        </div>
       )}
 
       {nearTv && !nearDoor && !nearInteractable && !open && !paused && !pendingRoom && (
-        <div className="hud-prompt hud-prompt--tv">Press E to switch on the TV</div>
+        <div className="hud-prompt hud-prompt--tv">{verb} to switch on the TV</div>
       )}
 
       {/* The restoration bench (the control room's reel-to-reel) — ranks with the
@@ -428,7 +435,7 @@ export function WorldHud() {
           ready track invites the E; the other states read as the deck's reason. */}
       {benchSt && !nearDoor && !nearInteractable && !nearTv && !open && !paused && !pendingRoom && (
         <div className="hud-prompt hud-prompt--bench">
-          {benchSt.kind === 'ready' ? `Press E to ${benchPrompt(benchSt)}` : benchPrompt(benchSt)}
+          {benchSt.kind === 'ready' ? `${verb} to ${benchPrompt(benchSt)}` : benchPrompt(benchSt)}
         </div>
       )}
 
@@ -438,16 +445,17 @@ export function WorldHud() {
         !nearTv &&
         !open &&
         !paused &&
-        !pendingRoom && <div className="hud-prompt hud-prompt--arcade">Press E to play</div>}
+        !pendingRoom && <div className="hud-prompt hud-prompt--arcade">{verb} to play</div>}
 
       {nearHs &&
         !nearDoor &&
         !nearInteractable &&
         !nearTv &&
+        !benchSt &&
         !nearArcade &&
         !open &&
         !paused &&
-        !pendingRoom && <div className="hud-prompt">{nearHs.prompt}</div>}
+        !pendingRoom && <div className="hud-prompt">{prompt(nearHs.prompt)}</div>}
 
       {nearNpc &&
         !nearDoor &&
@@ -458,7 +466,9 @@ export function WorldHud() {
         !openNpc &&
         !paused &&
         !pendingRoom && (
-          <div className="hud-prompt hud-prompt--npc">Press E to talk to {nearNpc.label}</div>
+          <div className="hud-prompt hud-prompt--npc">
+            {verb} to talk to {nearNpc.label}
+          </div>
         )}
 
       {nearEntity &&
@@ -471,7 +481,7 @@ export function WorldHud() {
         !paused &&
         !pendingRoom && (
           <div className="hud-prompt hud-prompt--dance">
-            Press E to dance along with {nearEntity.label}
+            {verb} to dance along with {nearEntity.label}
           </div>
         )}
 
@@ -481,6 +491,7 @@ export function WorldHud() {
         !nearDoor &&
         !nearInteractable &&
         !nearTv &&
+        !benchSt &&
         !nearArcade &&
         !nearHs &&
         !nearNpc &&
@@ -492,7 +503,9 @@ export function WorldHud() {
         (() => {
           const L = lookableById(nearLookable);
           return (
-            <div className="hud-prompt hud-prompt--look">{L?.prompt ?? 'Press E to look'}</div>
+            <div className="hud-prompt hud-prompt--look">
+              {prompt(L?.prompt ?? 'Press E to look')}
+            </div>
           );
         })()}
 
@@ -558,36 +571,30 @@ export function WorldHud() {
           );
         })()}
 
-      {openNpc === 'rat' &&
-        (() => {
-          const lines = ratDialogue(progress);
-          return (
-            <div
-              className="hud-dialog window"
-              role="dialog"
-              aria-modal="true"
-              aria-label="the rat"
-              ref={npcRef}
-            >
-              <div className="title-bar">
-                <div className="title-bar-text">🐀 the rat</div>
-                <div className="title-bar-controls">
-                  <button aria-label="Close" onClick={closeNpc} />
-                </div>
-              </div>
-              <div className="window-body">
-                <p>{lines.greeting}</p>
-                <p className="hud-dialog__nudge">{lines.nudge}</p>
-                <p className="hud-dialog__tidbit">
-                  <span aria-hidden="true">🐀</span> <i>{lines.tidbit}</i>
-                </p>
-                <p>
-                  <button onClick={closeNpc}>…thanks, rat</button>
-                </p>
-              </div>
+      {openNpc === 'rat' && (
+        <div
+          className="hud-dialog window"
+          role="dialog"
+          aria-modal="true"
+          aria-label="the rat"
+          ref={npcRef}
+        >
+          <div className="title-bar">
+            <div className="title-bar-text">🐀 the rat</div>
+            <div className="title-bar-controls">
+              <button aria-label="Close" onClick={closeNpc} />
             </div>
-          );
-        })()}
+          </div>
+          <RatConversation
+            lines={ratDialogue(progress)}
+            review={
+              progress.secretsFound.includes('turtle-stage') &&
+              !progress.secretsFound.includes('turtle-review')
+            }
+            close={closeNpc}
+          />
+        </div>
+      )}
 
       {tvVideo && (
         <div
@@ -672,5 +679,69 @@ export function WorldHud() {
         aria-hidden="true"
       />
     </>
+  );
+}
+
+// Keep the current exchange on screen when its last line gets banked. Closing
+// early leaves the review waiting. The guide is available throughout.
+function RatConversation({
+  lines,
+  review,
+  close,
+}: {
+  lines: RatDialogue;
+  review: boolean;
+  close: () => void;
+}) {
+  const [step, setStep] = useState(review ? 0 : -1);
+  const asked = useProgressStore((s) => s.secretsFound.includes('turtle-review'));
+  const recorded = useProgressStore((s) => s.secretsFound.includes('turtle-duet'));
+  const first = TURTLE_REVIEW.length;
+  const last = first + BOOTLEG.length;
+  const tape = step === last;
+  const launch = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (tape) launch.current?.focus({ preventScroll: true });
+  }, [tape]);
+  if (tape)
+    return (
+      <div className="window-body" tabIndex={-1} ref={launch}>
+        <WallDeck />
+        <button onClick={() => setStep(-1)}>Eject</button>
+      </div>
+    );
+  const bootleg = asked && (
+    <button onClick={() => setStep(recorded ? last : first)}>
+      {recorded ? 'Play our tape' : 'Too much bass?'}
+    </button>
+  );
+  const turn = step < first ? TURTLE_REVIEW[step] : BOOTLEG[step - first];
+  if (turn) {
+    const reply = () => {
+      if (step === first - 1) return close();
+      setStep(step + 1);
+      if (step + 1 === first - 1) useProgressStore.getState().findSecret('turtle-review');
+    };
+    return (
+      <div className="window-body">
+        <p aria-live="polite">{turn[0]}</p>
+        <p>
+          <button onClick={reply}>{turn[1]}</button> {step === first - 1 && bootleg}{' '}
+          <button onClick={() => setStep(-1)}>Where do I go?</button>
+        </p>
+      </div>
+    );
+  }
+  return (
+    <div className="window-body">
+      <p>{lines.greeting}</p>
+      <p className="hud-dialog__nudge">{lines.nudge}</p>
+      <p className="hud-dialog__tidbit">
+        <span aria-hidden="true">🐀</span> <i>{lines.tidbit}</i>
+      </p>
+      <p>
+        {bootleg} <button onClick={close}>…thanks, rat</button>
+      </p>
+    </div>
   );
 }

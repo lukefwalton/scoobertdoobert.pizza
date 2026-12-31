@@ -99,7 +99,7 @@ export function WorldMount() {
           <World />
           <LevelLoader />
           <DreadVignette />
-          <WorldHud />
+          <WorldHud touch={touch} />
           <RoomWhisper />
           {touch && <TouchControls />}
           <button

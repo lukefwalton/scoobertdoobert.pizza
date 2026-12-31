@@ -28,6 +28,8 @@ export type Item = {
    *  you pocket it, that track plays (the musical reward — "exploration's reward
    *  is sound") and the radio unlocks. Undefined for non-tape items. */
   track?: string;
+  /** Optional find off the original cassette quest. Its song unlocks on pickup. */
+  bonusTape?: boolean;
   /** TOMES (scrolls): the spell id this item TEACHES (spells.ts). Pocketing it
    *  learns the spell — how you EARN your magic. Undefined for non-tome items. */
   teachesSpell?: string;
@@ -45,7 +47,7 @@ export type Item = {
 
 export const ITEMS: Item[] = [
   // ── Cassette tapes — the music ladder. Hidden in the sweeter rooms; pocket one
-  // and its track plays. Collect all four to finish the "lost cassettes" quest.
+  // and its track plays. The June Lake demo is an extra.
   {
     id: 'tape-mystery-machine',
     kind: 'trinket',
@@ -77,6 +79,15 @@ export const ITEMS: Item[] = [
     blurb: 'Dubbed twice over; you can almost hear the tape hiss already.',
     glyph: '📼',
     track: 'all-my-friends-live-on-the-internet',
+  },
+  {
+    id: 'tape-little-hug',
+    kind: 'trinket',
+    label: 'Tape: “A Little Hug”',
+    blurb: 'JUNE LAKE. Uke + vocal. Redo at home. Kids screaming.',
+    glyph: '📼',
+    track: 'a-little-hug',
+    bonusTape: true,
   },
   // ── Master tapes — the unreleased demos in the studio's Tape Vault. Pocket one
   // and the master plays (the music ladder's "find it = hear it"); they extend the
@@ -132,8 +143,10 @@ export const ITEMS: Item[] = [
   },
 ];
 
-/** The cassette-tape item ids, in find order — the "lost cassettes" collectathon. */
+/** The cassette-tape item ids, in find order — including bonus finds. */
 export const CASSETTE_IDS = ITEMS.filter((i) => i.track).map((i) => i.id);
+// Keep the original quest (and old saves’ finales) intact.
+export const LOST_CASSETTE_IDS = ITEMS.filter((i) => i.track && !i.bonusTape).map((i) => i.id);
 
 const BY_ID = new Map(ITEMS.map((i) => [i.id, i]));
 

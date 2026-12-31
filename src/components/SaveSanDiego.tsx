@@ -37,7 +37,7 @@ export function SaveSanDiego() {
             }}
           >
             <span className="arcade-title">1101</span>
-            <span className="arcade-sub">a warlock is making the burritos disappear</span>
+            <span className="arcade-sub">Scoobert Doobert is crying at Swami’s.</span>
             <span className="arcade-blink">▸ PRESS START</span>
           </button>
         )}

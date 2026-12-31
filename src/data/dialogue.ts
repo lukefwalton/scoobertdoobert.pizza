@@ -9,22 +9,31 @@ import { questStatus } from './quests';
 
 export type RatDialogue = { greeting: string; nudge: string; tidbit: string };
 
-// Light, rat-voiced Scoobert deep-cuts (the lfw library, surface-safe, the goofy
-// ones, not the heavy philosophy/illness lore that lives in the terminal `lore`).
-// The rat rotates through them by visit count, so it gossips a different fact each
-// time you come back, the world's guide doubling as the library's mouthpiece.
+// A different aside on each visit.
 const RAT_TIDBITS: string[] = [
-  'Management records under the name Scoobert Doobert. By day he runs an AI company. By night, this.',
-  'There’s a song that’s just the words “it’s time to eat a shrimp burrito” on a loop. He’s very proud of it.',
-  'The whole gang’s in the music, a Mystery Machine, a Velma, a Shaggy. He denies everything.',
-  'One track is nothing but binary. Decode it and it spells this very website. Showoff.',
-  'Every song on the first record was written, recorded, AND mixed in a single day. The man does not sleep.',
-  'He once got filed under “museum doppelgängers” by the Getty, a dead ringer for a guy in a Degas.',
-  '“Gonna Go to Japan” is about wanting to go to Japan. He hadn’t been yet when he wrote it. He has now.',
   'He tracked a whole album alone in a bathrobe. I was there. I pay rent, remember.',
+  'If he asks, I was here when he moved in.',
+  'I requested “Walking Balboa.” No particular reason. I like it.',
+  'I can hear him doing the harmonies one at a time. You have no idea how good that sounds once he gets around to doing the other ones.',
+  'Please stop moving my refrigerator. It’s the little one with the light in it at the bottom of the big one.',
+  'He thinks that song about the shrimp burrito is funny. It is. It was also funny at four this morning.',
+  'I did a little percussion on that record. He went back in and took it all out.',
+  'You ever get to the end of a really good song and have to sit there in the car a minute? I miss having a car.',
   'There’s a singed sheet of paper backstage past the jukebox. Reads like a spell. Pick it up, see what your hands learn.',
   'Someone left a water-stained card down in the cold file room. “For the dark parts,” it says. Take it before you go deeper.',
 ];
+
+export const TURTLE_REVIEW = [
+  ['Saw you at the Turtle.', 'How’d it sound?'],
+  ['Little bassy.', 'Where were you?'],
+  ['In the wall.', '…thanks, rat'],
+] as const;
+
+export const BOOTLEG = [
+  ['God no. I put my bed there.', 'You heard the whole set?'],
+  ['Hang on. I’ll rewind it.', 'You bootlegged my show?'],
+  ['I recorded my living room. You were in it.', 'Lemme hear.'],
+] as const;
 
 export function ratDialogue(p: Progress): RatDialogue {
   const greeting =
@@ -33,8 +42,8 @@ export function ratDialogue(p: Progress): RatDialogue {
   // shouldn't become "the thing to do" once everything else is done.
   const undone = questStatus(p).find((q) => !q.done && !q.quest.bonus)?.quest;
   const nudge = undone
-    ? `If you’re after something to do: ${undone.label.toLowerCase()}. ${undone.hint}`
-    : 'You’ve poked into every corner of this place. Nothing left I can point you at, go enjoy it.';
+    ? `${undone.label}. ${undone.hint}`
+    : 'Nothing left on my list. You can still hang out.';
   // Deterministic by visit count (no Math.random, so it unit-tests) — a different
   // tidbit on each return visit.
   const tidbit = RAT_TIDBITS[Math.max(0, p.visits) % RAT_TIDBITS.length];

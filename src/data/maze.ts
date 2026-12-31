@@ -12,6 +12,8 @@
 // fails CI. The `intro` is scene dressing (a corridor, a freezer), not biography.
 // ───────────────────────────────────────────────────────────────────────────
 
+import { SHOP_NOTES } from './lore';
+
 export type MazeGif = {
   /** Basename in /gifs (animated + `-static` reduced-motion twin both exist). */
   name: 'construction' | 'flames' | 'dancing-pizza' | 'coins' | 'trophy' | 'globe';
@@ -50,29 +52,23 @@ export const MAZE: MazeNode[] = [
     description:
       'The self-guided tour of the pizza shop’s basement: a staircase, a bare bulb, and the first two doors. Part of Scoobert Doobert’s Electronic Pizza Storefront.',
     intro:
-      'The door marked STAFF ONLY was open, so technically this is a tour. A bare bulb, a handrail with opinions, and two doors at the bottom. The walls have been reading about the owner:',
-    lore: [
-      'Scoobert Doobert is the goblin-mode music project of Luke F. Walton, a San Diego AI-company founder and philosopher who writes, plays, produces, and mixes his own records.',
-      'One person, one project: Luke F. Walton writes and takes the credits; Scoobert Doobert is the project the records come out under.',
-    ],
+      'The door marked STAFF ONLY was open, so technically this is a tour. Halfway down the stairs there’s a photo of a kid at a computer. There’s a note on the back.',
+    lore: [SHOP_NOTES.grandpa],
     onward: [
       { slug: 'walk-in-freezer', label: 'The cold door (walk-in freezer)' },
       { slug: 'dry-storage', label: 'The dusty door (dry storage)' },
     ],
-    pitch: [{ destId: 'listen', lead: 'The staircase hums something. It’s on Spotify:' }],
+    pitch: [{ destId: 'listen', lead: 'Music for the walk down.' }],
     gif: { name: 'construction', width: 104, height: 26, alt: '' },
   },
   {
     slug: 'walk-in-freezer',
     title: 'The Walk-In Freezer',
     description:
-      'The pizza shop’s walk-in freezer: shrimp burritos, a tuned pan rack, and a door that should not glow. Part of the basement maze on scoobertdoobert.pizza.',
+      'The pizza shop’s walk-in freezer: shrimp burritos, a tuned pan rack, and a note from the kitchen. Part of the basement maze on scoobertdoobert.pizza.',
     intro:
-      'Cold enough to see your breath, which is period-accurate for 1997. Someone has alphabetized the shrimp burritos. Taped to a shelf of dough:',
-    lore: [
-      'a flour-dusted rack of pizza pans, each tuned to a note. The site’s whole joke, here: a pizza shop that’s secretly a one-man music project, where the pies and the songs both get made.',
-      'He has the burrito brain bad: a song that’s just "It’s time to eat a shrimp burrito" on loop, and the YouTube handle @ScoobertDoobertBurrito.',
-    ],
+      'Someone has alphabetized the shrimp burritos. There’s a note on the rack of pizza pans.',
+    lore: [SHOP_NOTES.pans],
     onward: [
       { slug: 'break-room', label: 'The warm door (break room)' },
       { slug: 'grease-trap', label: 'The hatch in the floor (grease trap)' },
@@ -80,10 +76,10 @@ export const MAZE: MazeNode[] = [
     pitch: [
       {
         destId: 'reel',
-        lead: 'A frozen demo tape thaws into a playlist, his productions, collabs, and (at the bottom) the mixes:',
+        lead: 'The mixes are at the bottom.',
       },
     ],
-    exit: { href: '/?room=kitchen', label: 'A glowing door: step through into the KITCHEN (3D)' },
+    exit: { href: '/?room=kitchen', label: 'Go see the KITCHEN (3D)' },
     gif: { name: 'dancing-pizza', width: 64, height: 64, alt: 'A pixel pizza slice, dancing.' },
   },
   {
@@ -92,21 +88,16 @@ export const MAZE: MazeNode[] = [
     description:
       'The pizza shop’s dry storage: flour, canned tomatoes, and shelf after shelf of master tapes. Part of the basement maze on scoobertdoobert.pizza.',
     intro:
-      'Flour, canned tomatoes, and, one shelf deeper, reels. Somebody has been storing a discography in here between the napkins:',
-    lore: [
-      'shelves of reels, hundreds of them. Every song on his debut LP “Finding SD” was written, recorded, mixed and mastered in a single day.',
-      'Muso.AI ranked Scoobert Doobert Top 1% of Artists AND Top 1% of Songwriters, close to 300 registered compositions.',
-    ],
+      'The tape between the napkins and the cans of tomatoes says JUNE LAKE. You can hear a ukulele and some kids screaming. There’s a note inside the case.',
+    lore: [SHOP_NOTES.lake],
     onward: [
       { slug: 'break-room', label: 'The warm door (break room)' },
       { slug: 'service-tunnel', label: 'The long dark (service tunnel)' },
     ],
-    pitch: [
-      { destId: 'catalog', lead: 'The whole shelf, digitized, name-your-price on Bandcamp:' },
-    ],
+    pitch: [{ destId: 'catalog', lead: 'Last track on Little Hug.' }],
     exit: {
-      href: '/?room=tapevault',
-      label: 'Follow the reels down into the TAPE VAULT (3D)',
+      href: '/?room=controlroom',
+      label: 'Find the June Lake tape by the deck in the CONTROL ROOM (3D)',
     },
     gif: { name: 'coins', width: 64, height: 48, alt: '' },
   },
@@ -114,19 +105,17 @@ export const MAZE: MazeNode[] = [
     slug: 'break-room',
     title: 'The Break Room',
     description:
-      'The pizza shop break room: a corkboard, a bathrobe, and the webmaster’s rate card. Mixing & production inquiries welcome, beformer@aol.com.',
+      'The pizza shop break room, the bathrobe, and the shift schedule. Mixing & production inquiries welcome, beformer@aol.com.',
     intro:
-      'A microwave older than the web, a couch that has seen things, and a corkboard. Pinned dead center, between a shift schedule and a bathrobe:',
-    lore: [
-      'He tracked the whole 2018 LP $WAMI$ alone in a bathrobe, except a few drum-and-bass moments played by Louis Cole.',
-    ],
+      'The schedule says SCOOBERT for every shift except Sunday morning, when it says DOOBERT. There’s a bathrobe on a hook.',
+    lore: [SHOP_NOTES.robe],
     onward: [{ slug: 'basement-stairs', label: 'Back up the stairs' }],
     pitch: [
       {
         destId: 'contact',
-        lead: 'THE RATE CARD (thumbtacked): the webmaster mixes & produces records for hire. Serious inquiries to',
+        lead: 'Want the guy in the bathrobe to mix your record?',
       },
-      { destId: 'reel', lead: 'References available immediately, in playlist form:' },
+      { destId: 'reel', lead: 'References available immediately.' },
     ],
     gif: { name: 'trophy', width: 48, height: 56, alt: '' },
   },
@@ -134,17 +123,14 @@ export const MAZE: MazeNode[] = [
     slug: 'grease-trap',
     title: 'The Grease Trap',
     description:
-      'The pizza shop’s grease trap: the lowest point in the building, philosophically speaking. A dead-end with excellent acoustics.',
+      'The pizza shop’s grease trap: a dead end with excellent acoustics and a question about the cleaning schedule.',
     intro:
-      'The lowest point in the building, and it knows it. The grease has achieved a kind of stillness. Scratched into the lid, in careful handwriting:',
-    lore: [
-      '"Derrida Makes a Différance" puns deferred meaning against physics, matter the stuff vs. matters the importance. Verdict: "we do not matter much, if at all."',
-      'Its escape hatch: "living in the meaningless, a freedom can come out of it", landing on a homophone, "to be the sun / to be a son."',
-    ],
+      'Somebody’s been listening to “Derrida Makes a Différance” down here. Somebody else has added a verse in the grease.',
+    lore: [SHOP_NOTES.grease],
     onward: [{ slug: 'walk-in-freezer', label: 'Climb back up to the freezer' }],
     pitch: [
-      { destId: 'reel', lead: 'Even down here the acoustics are honest. Proof of the work:' },
-      { destId: 'contact', lead: 'Your record deserves better than a grease trap. Write to' },
+      { destId: 'reel', lead: 'Good acoustics down here.' },
+      { destId: 'contact', lead: 'Need a mix?' },
     ],
     gif: { name: 'flames', width: 120, height: 28, alt: '' },
   },
@@ -154,16 +140,13 @@ export const MAZE: MazeNode[] = [
     description:
       'The service tunnel under the pizza shop: it goes further than the building does. The end of the basement maze, and the way into the world.',
     intro:
-      'It goes further than the building does, which nobody wants to think about. Pipes overhead, a breeze from somewhere that is not San Diego. Stenciled on the wall at the far end:',
-    lore: [
-      'He interned at Surfdog Records packing Brian Setzer CDs into mailers, then hit #1 on Munich’s egoFM chart with "Don’t Worry" (2021).',
-      'His first night ever in Japan landed on his birthday and ended in a four-hour Kanda jam, 20+ songs with local musicians.',
-    ],
+      'The tunnel goes farther than the building does. At the other end you can smell the ocean. A car radio picks up halfway through a story.',
+    lore: [SHOP_NOTES.saxony],
     onward: [{ slug: 'basement-stairs', label: 'Loop back to the stairs' }],
-    pitch: [{ destId: 'listen', lead: 'The breeze is carrying a song. Follow it on Spotify:' }],
+    pitch: [{ destId: 'listen', lead: 'Keep driving.' }],
     exit: {
       href: '/?world',
-      label: 'The tunnel opens: walk out into THE WORLD (3D)',
+      label: 'Walk out into THE WORLD (3D)',
     },
     gif: { name: 'globe', width: 48, height: 48, alt: '' },
   },

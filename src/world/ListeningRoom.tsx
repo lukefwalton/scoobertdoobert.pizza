@@ -11,7 +11,7 @@ import {
   makeTextTexture,
 } from './ps1';
 import { useDispose } from '../lib/useDispose';
-import { fogFor, ROOMS, type Room } from '../data/rooms';
+import { fogFor, SONG_ROOMS, type Room } from '../data/rooms';
 import { JUKEBOX_TRACKS, jukeboxTitle } from '../data/jukebox';
 import { songMeta, songAlbum } from '../data/songMeta';
 import { albumBySlug } from '../data/albums';
@@ -37,11 +37,15 @@ const WALL_X = 5.42; // exhibits sit just off the ±X walls (halfW 5.5)
 const FRAME_Y = 1.9; // frame center height
 const FRAME_SIZE = 1.35;
 
-/** Where exhibit i hangs: alternating walls, 2.0 apart down the nave. */
+/** Where exhibit i hangs: alternating walls, evenly spaced down the nave. */
 export function exhibitSlot(i: number): { x: number; z: number; rotationY: number } {
   const wall = i % 2 === 0 ? -1 : 1;
   const j = Math.floor(i / 2);
-  return { x: wall * WALL_X, z: -8 + j * 2.0, rotationY: (wall * -Math.PI) / 2 };
+  return {
+    x: wall * WALL_X,
+    z: -8 + j * (16 / (Math.ceil(JUKEBOX_TRACKS.length / 2) - 1)),
+    rotationY: (wall * -Math.PI) / 2,
+  };
 }
 
 /** Play a discovered exhibit (the click / debug-hook verb): the track takes the
@@ -67,7 +71,7 @@ function Exhibit({ slug, index }: { slug: string; index: number }) {
   const meta = songMeta(slug);
   const album = discovered ? albumBySlug(songAlbum(slug) ?? '') : undefined;
   // Where an unfound song was last heard — the placard IS the treasure hint.
-  const owningRoom = useMemo(() => ROOMS.find((r) => r.song === slug)?.title, [slug]);
+  const owningRoom = SONG_ROOMS.get(slug)?.title;
 
   // The placard: a small museum label under the frame. Value-keyed on what it
   // shows (the ShopFittings pattern); useDispose retires the old texture when

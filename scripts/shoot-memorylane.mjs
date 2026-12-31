@@ -93,6 +93,20 @@ const internetSong = await songIs('all-my-friends-live-on-the-internet');
 if (!internetSong) fail('the server-void did not take over the loop voice with its song');
 await page.screenshot({ path: '.shots/memorylane-internet.png' });
 
+// The hanging triangle is in reach on arrival. The credit persists upstairs.
+await page
+  .locator('.hud-prompt--look')
+  .filter({ hasText: 'play the triangle' })
+  .waitFor({ timeout: 5000 });
+await page.keyboard.press('e');
+await page.keyboard.press('e');
+const credits = await page.evaluate(
+  () => JSON.parse(localStorage.getItem('sdp_progress_v1') || '{}').secretsFound ?? [],
+);
+if (credits.filter((id) => id === 'max-triangle').length !== 1)
+  fail('two strikes should earn one credit');
+if (await page.$('.hud-dialog')) fail('playing the triangle interrupted the song with a dialog');
+
 // 3) Back up the cables (+Z, backward) — "memory-lan" must resume (override is
 //    temporary; memory lane is itself a song-room so its track wins back).
 if (!(await holdUntilDoorPrompt(page, 's', { timeout: 10000 })))
@@ -109,6 +123,11 @@ if (!(await holdUntilDoorPrompt(page, 'w', { timeout: 10000 })))
 await page.keyboard.press('e');
 const backClassified = await roomIs('Classified');
 
+await page.goto(base + '/', { waitUntil: 'domcontentloaded' });
+await page
+  .locator('.credit')
+  .filter({ hasText: 'Website triangle by you' })
+  .waitFor({ timeout: 8000 });
 await ctx.close();
 console.log(
   `memorylane: bootReady=${bootReady} memorylane=${inMemoryLane} laneSong=${laneSong} ` +

@@ -15,6 +15,23 @@
   letter-spacing: 0.04em;
   pointer-events: none;
 }
+/* Leave room for the walk stick and the stack of action buttons. */
+@media (pointer: coarse) {
+  .hud-prompt {
+    width: max-content;
+    max-width: calc(100vw - 300px);
+    box-sizing: border-box;
+    text-align: center;
+  }
+}
+@media (pointer: coarse) and (max-width: 640px) {
+  .hud-prompt {
+    left: 10px;
+    bottom: calc(158px + env(safe-area-inset-bottom, 0px));
+    transform: none;
+    max-width: calc(100vw - 140px);
+  }
+}
 /* door prompt: a warmer cue than the hotspot prompt, so "step through" reads
    distinct from "read this object". */
 .hud-prompt--door {
@@ -836,7 +853,9 @@
   top: 64px;
   transform: translateX(-50%);
   z-index: 82;
+  width: max-content;
   max-width: min(90vw, 30rem);
+  box-sizing: border-box;
   text-align: center;
   font-family: 'Courier New', Courier, monospace;
   font-size: 0.92rem;

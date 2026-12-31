@@ -29,6 +29,10 @@ unless the work is genuinely ambiguous.
 | — | The audio-museum pass — RESTORATION (hi-fi masters + the bench), the Listening Room, /catalog | ✅ shipped |
 | — | The CONVERT pass — hire block + The Reel, legible game door, the link maze, SEO/AEO | ✅ shipped |
 
+The server room has a playable triangle. Strike it to join Max in the storefront credits. After the Jumping Turtle show the hallway rat has a review. The Control Room's June Lake cassette unlocks “A Little Hug” on pickup and can be restored at the deck. It counts toward the shelf total and leaves the seven-tape quest intact.
+
+Ask the rat “Too much bass?” to hear **Live in the Wall**. The same deck lives at `/wall` and behind the terminal command `bootleg`. The band plays in 4/4 or 7/8. The rat plays your knocks back. A take travels as a short URL fragment or a stereo WAV rendered on the device. Only Save writes a part (`sdp_wall_v1`, separate from monotonic progress), adds the storefront credit and brings the duet back to the Turtle mic. No microphone, upload or new catalogue track.
+
 Cross-cutting: the **persistence spine** (`progressStore`, localStorage) underpins
 retention, the curdled copy, cleared-games, and dread's max-`unease` memory —
 ✅ landed, read by the terminal + dread + the curdled-copy gate.

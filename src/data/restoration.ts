@@ -8,7 +8,7 @@
 //
 //  - DISCOVERED: seed (non-room) tracks are always discovered, the jukebox has
 //    carried them from day one; `progressStore.discoveredSongs` only ever holds
-//    room-songs (RoomMusic banks a find on entering the room that owns it).
+//    songs found in rooms, either on entry or by picking up a cassette.
 //  - RESTORED: a bench rite at the control-room reel-to-reel banks the slug in
 //    `progressStore.restoredSongs`, OR you simply hold the studio MASTER tape
 //    (items.ts `master: true`). Holding the master IS the restoration: derived

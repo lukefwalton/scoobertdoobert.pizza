@@ -1,41 +1,39 @@
-// ───────────────────────────────────────────────────────────────────────────
-// src/data/lore.ts — Scoobert lore, as data. Short, true, goblin-mode facts about
-// the philosopher-who-makes-pizza-music, mined from lukefwalton.com (the about
-// page, the song meanings, the Japan work). Surfaced as the terminal `lore`
-// command (a `fortune`-style random pull) — the deep-cut flavor for someone
-// poking around. Each line is liftable on its own; keep them ≤160 chars.
-//
-// These are facts about Luke / Scoobert (his biography + his songs' meanings),
-// baked in so the repo stays standalone. Original phrasing, his content.
-// ───────────────────────────────────────────────────────────────────────────
+// The terminal and basement share these scraps. The notes about the pans and
+// grease trap belong to the staff. The stories come from Luke’s essays and records.
+export const SHOP_NOTES = {
+  grandpa: 'I built my first website in HTML with my grandpa when I was about nine years old.',
+  pans: 'Whoever washed the pans put them back in the wrong key.',
+  lake: 'I was going to redo “A Little Hug” at home. I’d written a song about how everybody could use a little company and my first inclination was to get rid of all these people.',
+  robe: 'I recorded $WAMI$ in a bathrobe. Louis Cole played on a few parts. I can’t speak to what he was wearing.',
+  grease: 'If we do not matter much, if at all, why is it always my turn to clean this?',
+  saxony:
+    'I was listening to Charlie Parker. The guy in the next car waved me down. His dog’s name was Charlie Parker. He and Charlie Parker headed for the coast. Charlie Parker and I continued south on Saxony.',
+};
 
 export const LORE: string[] = [
-  'Scoobert Doobert is the goblin-mode music project of Luke F. Walton, a San Diego AI-company founder and philosopher who writes, plays, produces, and mixes his own records.',
-  'One person, one project: Luke F. Walton writes and takes the credits; Scoobert Doobert is the project the records come out under.',
-  'By day he founded Surmado (managed AI for small businesses) and researches AI "answerability." The philosopher behind the pizza.',
-  '"Derrida Makes a Différance" puns deferred meaning against physics, matter the stuff vs. matters the importance. Verdict: "we do not matter much, if at all."',
-  'Its escape hatch: "living in the meaningless, a freedom can come out of it", landing on a homophone, "to be the sun / to be a son."',
-  'He caught Guillain-Barré syndrome at USC: lost his sight and the ability to play guitar, crawled up his stairs for months, wore a pirate eyepatch for half a year.',
-  'His whole philosophy is a stick in a river: it looks bent at the waterline but isn’t. Language is a stick in the water too.',
-  'On the Zen koan of Joshu’s Dog (does a dog have Buddha-nature? "Mu"): "We’ll get to the dog. I am the dog lol." Hence the dog mask. Moo.',
-  'The KŌAN track "無門関" (Mumonkan) is sung in Japanese and admits it can’t read its own kanji: "um... I wonder?"',
-  'Hidden KŌAN track "1101" is nothing but 7-bit ASCII binary. Decoded: "scoobert doobert dot pizza / slash save san diego", the website sung as a song.',
-  '"1101" is binary for 13, and also reads like a date, 11/01. The track refuses to say which.',
-  'He produced and remixed for Japanese band CHAI: a Sub Pop remix plus an NHK drama and a film theme, his studio work ran in Japan’s Sound & Recording Magazine.',
-  '"Gonna Go to Japan" is a whole trip taken in imagination, Shinkansen, 7-Eleven ramen, capybara onsen, until the last line cracks: "けど今できない" (but I can’t right now).',
-  'His first night ever in Japan landed on his birthday and ended in a four-hour Kanda jam, 20+ songs with local musicians.',
-  'The Scooby-Doo gang runs through the catalog: "Mystery Machine," "Snuggle With Shaggy," "Shaggy’s Anthem," "What a Velma What a Night."',
-  '"Mystery Machine" is the Scooby van as a time machine pointed backward: "work for a bank twenty years, forget I had friends, steal a van, mystery machine."',
-  '"Shaggy’s Anthem" is cartoon courage under capitalism: "funny how the monsters are the ones you trusted from the very start."',
-  'He tracked the whole 2018 LP $WAMI$ alone in a bathrobe, except a few drum-and-bass moments played by Louis Cole.',
-  'He has the burrito brain bad: a song that’s just "It’s time to eat a shrimp burrito" on loop, and the YouTube handle @ScoobertDoobertBurrito.',
-  '"MEMORY LAN" is a 90s LAN-party Möbius ache, blow the cartridge, copy-paste ASCII art on AIM, a cereal box with a CD-ROM on it.',
-  'Every song on his debut LP "Finding $D" was written, recorded, mixed, and mastered in a single day.',
-  'Muso.AI ranked Scoobert Doobert Top 1% of Artists AND Top 1% of Songwriters, close to 300 registered compositions.',
-  'He interned at Surfdog Records packing Brian Setzer CDs into mailers, then hit #1 on Munich’s egoFM chart with "Don’t Worry" (2021).',
-  'The about page admits he was "once filed under museum doppelgängers by the Getty" — flagged as a lookalike of a figure in a Degas.',
+  SHOP_NOTES.grandpa,
+  'I got into Japan during the pandemic on a soy sauce importer visa.',
+  SHOP_NOTES.robe,
+  'I was so embarrassed that I couldn’t use chopsticks that I used to go to the Panda Express at USC and practice by myself.',
+  'I played the Jumping Turtle in San Marcos in high school.',
+  'My first night in Japan was my birthday. I ended up playing over twenty songs with a bunch of people in Kanda. Four hours.',
+  'I interned at Surfdog Records. I put Brian Setzer CDs in envelopes.',
+  'Max and I talked every week during the pandemic. At one point he’d talked to me more than he’d talked to his parents. He still didn’t know my name.',
+  'At the end of my wedding we had a jam session. Max Horwich flew out from New York and played triangle.',
+  'I barely beat a guy dressed as Pikachu in the Bando Masakado Half Marathon.',
+  'The morning before the Bando Masakado Half Marathon I visited the shrine to Masakado’s severed head. At the finish line they gave us a head of lettuce.',
+  'On “A Little Hug” you can hear people playing in June Lake. I was sitting on a boulder in the water with a ukulele.',
+  SHOP_NOTES.lake,
+  SHOP_NOTES.pans,
+  'I mixed the music for the end credits of a Japanese movie on headphones in my apartment. I got to hear it in a packed theater in Japan. Everybody stayed for the credits.',
+  'The Getty matched me with a guy in a Degas.',
+  '“1101” is thirteen in binary. It’s also the name of a song. Try reading the lyrics seven digits at a time.',
+  SHOP_NOTES.grease,
+  'For Finding $D I’d start a song and have it written, recorded, mixed and mastered by the end of the day.',
+  'My YouTube handle is @ScoobertDoobertBurrito.',
+  SHOP_NOTES.saxony,
+  'The lettuce they gave me for running the Bando Masakado Half Marathon? I ate it with my friends in Brother Sun Sister Moon that night as a salad.',
+  'Some friends from China complimented me on how high up I held my chopsticks. Thank you, Panda Express.',
 ];
 
-/** A lore line for a 0-based pull index (wraps). Lets the terminal step a counter
- *  for variety without Math.random in the data layer. */
 export const loreAt = (i: number): string => LORE[((i % LORE.length) + LORE.length) % LORE.length];
