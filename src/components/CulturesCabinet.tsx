@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useProgressStore } from '../state/progressStore';
 import { CulturesSim, type Collision } from '../lib/cultures';
 import { useAudioStore } from '../state/audioStore';
 import { exposeTestGlobal } from '../lib/testHooks';
@@ -303,6 +304,7 @@ export function CulturesCabinet() {
           (e.target as Element).setPointerCapture?.(e.pointerId);
           const l = toLocal(e);
           sim.current.pointer = { x: l.x, y: l.y, active: true };
+          useProgressStore.getState().recordArcadeHigh('cultures', 0);
           if (muted) setMuted(false); // stirring to play implies wanting to hear it
           ensureEngine();
         }}

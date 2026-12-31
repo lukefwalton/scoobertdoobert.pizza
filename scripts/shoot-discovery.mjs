@@ -80,6 +80,19 @@ const stillHidden = !after.includes(UNVISITED_SONG);
 if (!roomShownAfter) fail(`"${ROOM_SONG}" should appear on the dial AFTER visiting its room`);
 if (!stillHidden) fail(`"${UNVISITED_SONG}" should still be hidden (never visited)`);
 
+// Walking Balboa comes before Boardwalk in the catalog. On the receipt
+// it comes last, and a return to the pier keeps Boardwalk in slot one.
+await goTo('oceanview', 'Moonlight Beach');
+await goTo('balboa', 'Park Path');
+await goTo('boardwalk', 'The Boardwalk');
+await page.keyboard.press('Escape');
+await page.getByRole('button', { name: 'Return to storefront' }).click({ timeout: 5000 });
+const receipt = page.getByRole('region', { name: 'Your receipt' });
+await receipt.waitFor({ timeout: 5000 });
+const titles = await receipt.locator('a').allTextContents();
+if (titles.join('|') !== 'Boardwalk|Ocean View|Walking Balboa')
+  fail('receipt out of order: ' + titles);
+
 await ctx.close();
 console.log(
   `discovery: seedShown=${seedShown} roomHiddenBefore=${roomHiddenBefore} ` +

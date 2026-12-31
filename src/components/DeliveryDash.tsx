@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useArcadeAttempt } from '../lib/useArcadeAttempt';
 import { useProgressStore } from '../state/progressStore';
 import { audio } from '../audio/engine';
 import { noteToFreq } from '../lib/chimes';
@@ -41,6 +42,7 @@ export function DeliveryDash() {
 
   const [phase, setPhase] = useState<Phase>('ready');
   const [score, setScore] = useState(0);
+  useArcadeAttempt(GAME_ID, phase !== 'ready', score);
 
   const game = useRef({
     phase: 'ready' as Phase,

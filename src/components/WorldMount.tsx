@@ -105,7 +105,18 @@ export function WorldMount() {
           <button
             type="button"
             className="hud-menu-btn"
-            onClick={() => setPaused(true)}
+            onClick={(e) => {
+              // A pointer click would make the modal restore focus here on Resume,
+              // so the next Space would reopen the menu instead of jumping.
+              if (e.detail > 0) e.currentTarget.blur();
+              setPaused(true);
+            }}
+            onKeyDown={(e) => {
+              // Keyboard activation keeps normal focus restoration. Walking or
+              // turning explicitly hands the keys back to the world.
+              if (e.ctrlKey || e.altKey || e.metaKey) return;
+              if (/^(?:[wasd]|Arrow(?:Up|Down|Left|Right))$/i.test(e.key)) e.currentTarget.blur();
+            }}
             aria-label="Open menu"
           >
             &#9776;<span className="hud-menu-btn__label"> menu (Esc)</span>

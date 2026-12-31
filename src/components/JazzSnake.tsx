@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useArcadeAttempt } from '../lib/useArcadeAttempt';
 import { useProgressStore } from '../state/progressStore';
 import { audio } from '../audio/engine';
 import { noteToFreq } from '../lib/chimes';
@@ -52,6 +53,7 @@ export function JazzSnake() {
 
   const [phase, setPhase] = useState<Phase>('ready');
   const [score, setScore] = useState(0);
+  useArcadeAttempt(GAME_ID, phase !== 'ready', score + 3);
 
   const game = useRef({
     snake: [{ x: 8, y: 10 }] as Cell[],

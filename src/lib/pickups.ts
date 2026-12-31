@@ -56,10 +56,9 @@ export function collectInventoryItem(itemId: string): boolean {
       'crit-good',
     );
   } else if (item?.track) {
-    // A MASTER tape: holding it IS the restoration (data/restoration derives
-    // restored-ness from itemsHeld). Also bank the discovery — a room-song master
-    // carried home must never read "not yet archived" while wearing a HI-FI badge.
-    if (item.master) prog.discoverSong(item.track);
+    // Any tape can be the first place you find a song. Bank its place on the
+    // receipt now. Only a master restores the recording to hi-fi.
+    prog.discoverSong(item.track);
     const url = playbackUrlFor(item.track); // masters resolve hi-fi right here
     void audio.playJukeboxTrack(url);
     useMusicStore.getState().setPreferred(loopIndexForUrl(url));

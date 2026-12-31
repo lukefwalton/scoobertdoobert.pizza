@@ -8,6 +8,7 @@ import { useProgressStore, selectLuck, selectSpellSlots } from '../state/progres
 import { useScoreStore } from '../state/scoreStore';
 import { JUKEBOX_TRACKS, LOOP_OPTIONS } from '../data/music';
 import { restoredCount } from '../data/restoration';
+import { arcadeScores } from '../data/arcadeGames';
 import { ROOMS } from '../data/rooms';
 import { itemById, CASSETTE_IDS } from '../data/items';
 import { fortuneByRank } from '../data/omikuji';
@@ -100,14 +101,25 @@ export function PauseMenu() {
   // Tracks playing hi-fi (bench rites + held masters, the museum tally).
   const restoredTracks = restoredCount(progress);
   const radioUnlocked = progress.radioUnlocked;
+  const scores = arcadeScores(progress);
 
   return (
     <div className="hud-pause" role="dialog" aria-modal="true" aria-label="Paused" ref={panelRef}>
       <div className="hud-pause__panel window">
         <div className="title-bar">
           <div className="title-bar-text">Paused</div>
+          {/* Keep an exit in reach on short screens. Focusing this first also
+              keeps the trophy case in view instead of scrolling to the form. */}
+          <div className="title-bar-controls">
+            <button type="button" aria-label="Close" onClick={() => setPaused(false)} />
+          </div>
         </div>
-        <div className="window-body">
+        <div
+          className="window-body"
+          tabIndex={0}
+          role="region"
+          aria-label="Game progress and controls"
+        >
           <p className="hud-pause__hint">Return to the storefront for the full menu.</p>
           <p className="hud-pause__luck" title="Earned by rituals; the dice spend it for you">
             <span aria-hidden="true">🍀</span> Luck <strong>{luck}</strong>{' '}
@@ -153,7 +165,7 @@ export function PauseMenu() {
             </div>
           )}
           {/* The TROPHY CASE: everything you've turned up, in ONE place — the tally
-              row (rooms/secrets/games/…) and your best shrine fortune. These used
+              row (rooms/secrets/…) and your best shrine fortune. These used
               to be separate readouts scattered down the panel; one section is the
               legible version (the game-design cleanup). */}
           <div className="hud-pause__inventory">
@@ -164,9 +176,6 @@ export function PauseMenu() {
               </span>
               <span>
                 Secrets <strong>{progress.secretsFound.length}</strong>
-              </span>
-              <span>
-                Games <strong>{progress.clearedGames.length}</strong>
               </span>
               {dancedCount(progress.secretsFound) > 0 && (
                 <span>
@@ -190,6 +199,18 @@ export function PauseMenu() {
                 </span>
               )}
             </div>
+            {scores.length > 0 && (
+              <>
+                <p className="hud-pause__invtitle">Arcade · personal bests</p>
+                <ul className="hud-pause__invlist hud-pause__scores">
+                  {scores.map(({ id, title, score }) => (
+                    <li key={id}>
+                      {title} <strong>{score === null ? 'Played' : score.toLocaleString()}</strong>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
             {progress.bestFortune > 0 &&
               (() => {
                 const f = fortuneByRank(progress.bestFortune);

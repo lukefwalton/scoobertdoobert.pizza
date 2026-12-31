@@ -50,8 +50,7 @@ export const ROOM_WHISPERS: Record<string, string> = {
     'graffiti reading けど今できない. “Gonna Go to Japan” is a whole trip taken in imagination, until the last line cracks: “but I can’t right now.”',
   frutiger:
     'a faint NHK bug in the corner. He produced and remixed for the band CHAI: a drama, a film theme, written up in Japan’s Sound & Recording Magazine.',
-  grove:
-    'a stick half-sunk in the water, looking bent at the surface. His whole philosophy is that stick: it only looks bent. So is language.',
+  grove: 'a stick half-sunk in the water, looking bent at the surface.',
   grassrooms:
     '草の間 means “the grass room” — but online 草 = “lol” (laughter sprouts like grass: www → 草), so really you’re standing in the LOL room. The too-blue ceiling agrees.',
   // ── the digital-nostalgia branch ──
@@ -65,8 +64,7 @@ export const ROOM_WHISPERS: Record<string, string> = {
   california:
     'a sun-faded postcard. “I Live in California”, and he really does: a San Diego AI-company founder by day, goblin by night.',
   zoo: 'a keeper’s note about the capybaras. “Gonna Go to Japan” dreams of exactly this, a capybara onsen, 7-Eleven ramen, the Shinkansen.',
-  oceanview:
-    'a half-buried Walkman still warm. He caught Guillain-Barré at USC: lost his sight and his guitar hands for months, and clawed all the way back.',
+  oceanview: 'a half-buried Walkman still warm.',
   balboa:
     'a brass plaque by the path. “Walking Balboa” strolls this exact park: San Diego’s Balboa, the one in his backyard, organ pavilion and all.',
   garden:

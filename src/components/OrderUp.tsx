@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useArcadeAttempt } from '../lib/useArcadeAttempt';
 import { useProgressStore } from '../state/progressStore';
 import { audio } from '../audio/engine';
 import { noteToFreq } from '../lib/chimes';
@@ -63,6 +64,7 @@ export function OrderUp() {
 
   const [phase, setPhase] = useState<Phase>('ready');
   const [len, setLen] = useState(0);
+  useArcadeAttempt(GAME_ID, phase !== 'ready', len);
 
   const game = useRef({
     seq: [] as number[],

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useProgressStore } from '../state/progressStore';
 
 // ───────────────────────────────────────────────────────────────────────────
 // SaveSanDiego — the cabinet that plays "1101 (Save San Diego)," Scoobert's real
@@ -30,7 +31,10 @@ export function SaveSanDiego() {
           <button
             type="button"
             className="arcade-overlay arcade-start"
-            onClick={() => setStarted(true)}
+            onClick={() => {
+              useProgressStore.getState().recordArcadeHigh('save-san-diego', 0);
+              setStarted(true);
+            }}
           >
             <span className="arcade-title">1101</span>
             <span className="arcade-sub">a warlock is making the burritos disappear</span>

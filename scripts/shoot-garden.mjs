@@ -61,26 +61,36 @@ const landed = await page
   );
 if (!landed) bad('the jump never landed back on the eye line');
 
-// 1b) Space must NOT steal focus from UI: with a HUD control focused, a Space
-//     press activates the control (or does nothing) — it must never arm a world
-//     hop (the review-flagged edge case). Focus the menu button, press Space,
-//     assert the camera did not rise, then close any menu it opened.
-await page.evaluate(() => document.querySelector('.hud-menu-btn')?.focus());
-const eyeYf = await page.evaluate(() => window.__sdpCam?.y ?? 0);
+// 1b) Keyboard activation: Space opens the focused menu without jumping. Esc
+//     restores focus to its opener until a movement key resumes gameplay.
+const menu = page.getByRole('button', { name: 'Open menu' });
+const resume = page.getByRole('button', { name: 'Resume', exact: true });
+const beforeMenu = await page.evaluate(() => window.__sdpJumps);
+await menu.focus();
 await page.keyboard.press(' ');
-await page.waitForTimeout(400);
-const hoppedFromUi = await page.evaluate((y0) => (window.__sdpCam?.y ?? 0) > y0 + 0.25, eyeYf);
+await resume.waitFor({ timeout: 5000 });
+const hoppedFromUi = await page.evaluate((n) => window.__sdpJumps !== n, beforeMenu);
 if (hoppedFromUi) bad('Space on a focused HUD control armed a world jump (UI Space leaked)');
-await page.keyboard.press('Escape').catch(() => {}); // close the pause menu if Space opened it
-await page.waitForTimeout(200);
-// Hand focus back to the world. The canvas isn't focusable (no tabindex), so a bare
-// canvas.focus() left the ☰ button focused — every later Space would re-open pause
-// (the welcome card's × click used to move focus off it by accident; the entry
-// cadence no longer replays that card here). Blur the control explicitly.
-await page.evaluate(() => {
-  document.activeElement?.blur?.();
-  document.querySelector('canvas')?.focus();
-});
+await page.keyboard.press('Escape');
+await resume.waitFor({ state: 'detached', timeout: 5000 });
+const menuFocused = () => menu.evaluate((button) => document.activeElement === button);
+if (!(await menuFocused())) bad('Escape did not restore keyboard focus to the menu button');
+await page.keyboard.press('w');
+if (await menuFocused()) bad('walking left Space bound to the menu button');
+
+// 1c) Pointer activation: jump immediately after Resume, without a click on
+//     the canvas or a manual blur to fix up focus on the player's behalf.
+await menu.click();
+await resume.click();
+await page.keyboard.down(' ');
+const resumedJump = await page
+  .waitForFunction((n) => window.__sdpJumps > n, beforeMenu, { timeout: 2500 })
+  .then(
+    () => true,
+    () => false,
+  );
+await page.keyboard.up(' ');
+if (!resumedJump || (await resume.isVisible())) bad('Space failed to jump after Resume');
 
 // 2) The REAL balboa→garden edge: strafe straight left into the -X hedge gate
 //    (it sits level with the spawn row, like the boardwalk's side gates).
@@ -196,7 +206,7 @@ await page.keyboard.press('e');
 const backFromBamboo = await roomIs('The Botanical Garden');
 
 console.log(
-  `garden -> park=${startPark} jump=${rose && landed} uiSpace=${!hoppedFromUi} ` +
+  `garden -> park=${startPark} jump=${rose && landed} uiSpace=${!hoppedFromUi} resumedJump=${resumedJump} ` +
     `garden=${inGarden} frog=${frogOk} grotto=${inGrotto}/${backFromGrotto} ` +
     `slideLoop=${loop.warped === false && stillGarden && rideAgainToast} ` +
     `slideWarp=${warp.warped === true && inTubes} tubesBack=${backFromTubes} ` +

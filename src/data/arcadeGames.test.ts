@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { ARCADE_GAMES, rollArcadeGame, arcadeGameTitle, type ArcadeGameId } from './arcadeGames';
+import {
+  ARCADE_GAMES,
+  arcadeScores,
+  rollArcadeGame,
+  arcadeGameTitle,
+  type ArcadeGameId,
+} from './arcadeGames';
 
 describe('arcade game registry', () => {
   it('lists every cabinet with a unique id and a title', () => {
@@ -23,5 +29,24 @@ describe('arcade game registry', () => {
   it('arcadeGameTitle resolves a known id and falls back for an unknown one', () => {
     expect(arcadeGameTitle('jazz-snake')).toBe('JAZZ SNAKE');
     expect(arcadeGameTitle('nope' as ArcadeGameId)).toBe('ARCADE');
+  });
+});
+
+describe('arcade scores', () => {
+  it('leaves untried games off the list, including the old default Pizza Run zero', () => {
+    expect(arcadeScores({ arcadeHigh: 0, arcadeHighs: {} })).toEqual([]);
+  });
+
+  it('shows legacy highs, first zeros, and scoreless toys alongside each other', () => {
+    const rows = arcadeScores({
+      arcadeHigh: 75,
+      arcadeHighs: { crusteroids: 90, 'slice-breaker': 0, chimes: 0, obsolete: 42 },
+    });
+    expect(rows.map(({ id, score }) => [id, score])).toEqual([
+      ['pizza-run', 75],
+      ['crusteroids', 90],
+      ['slice-breaker', 0],
+      ['chimes', null],
+    ]);
   });
 });

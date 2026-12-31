@@ -104,6 +104,19 @@ if (prompted) {
     );
   if (!duckedForGame) fail('the radio did not duck while the arcade game was open');
 
+  // Opening a cabinet isn't an attempt. Starting it is, even if you
+  // leave with zero points before the first life is lost.
+  const best = () =>
+    page.evaluate(
+      () => JSON.parse(localStorage.getItem('sdp_progress_v1') ?? '{}').arcadeHighs?.crusteroids,
+    );
+  if ((await best()) !== undefined) fail('opening the cabinet alone recorded a score');
+  await page.locator('.hud-dialog--arcade .arcade-canvas').click({ timeout: 4000 });
+  await page
+    .locator('.hud-dialog--arcade .arcade-overlay')
+    .waitFor({ state: 'hidden', timeout: 4000 });
+  if ((await best()) !== 0) fail('starting Crusteroids did not bank the initial zero');
+
   // Esc closes it.
   await page.keyboard.press('Escape');
   closed = await page
@@ -123,6 +136,9 @@ if (prompted) {
         () => false,
       );
     if (!restoredAfterGame) fail('the radio did not restore after the arcade game closed');
+    await page.keyboard.press('Escape');
+    const scores = await page.locator('.hud-pause__scores').innerText({ timeout: 4000 });
+    if (!/CRUSTEROIDS\s+\d+/.test(scores)) fail('attempt missing from the trophy case');
   }
 }
 
